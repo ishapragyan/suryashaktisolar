@@ -11,15 +11,15 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "suryasakti_solar",
-# 		"logo": "/assets/suryasakti_solar/logo.png",
-# 		"title": "Suryasakti Solar",
-# 		"route": "/suryasakti_solar",
-# 		"has_permission": "suryasakti_solar.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "suryasakti_solar",
+		"logo": "/assets/suryasakti_solar/images/suryasakti-logo.svg",
+		"title": "Suryasakti Solar",
+		"route": "/desk/suryasakti-overview",
+		"has_permission": "suryasakti_solar.api.permissions.has_app_permission",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
@@ -34,7 +34,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/suryasakti_solar/css/suryasakti_solar.css"
+app_include_css = "/assets/suryasakti_solar/css/suryasakti_solar.css"
 # app_include_js = "/assets/suryasakti_solar/js/suryasakti_solar.js"
 
 # include js, css files in header of web template
@@ -96,7 +96,8 @@ app_license = "mit"
 # ------------
 
 # before_install = "suryasakti_solar.install.before_install"
-# after_install = "suryasakti_solar.install.after_install"
+after_install = "suryasakti_solar.install.after_install"
+after_migrate = "suryasakti_solar.install.after_migrate"
 
 # Uninstallation
 # ------------

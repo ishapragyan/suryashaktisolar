@@ -1,0 +1,65 @@
+{
+ "content": null,
+ "creation": "2026-11-30 13:59:43.002475",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-11-30 13:59:43.002475",
+ "modified_by": "Administrator",
+ "module": "Suryasakti Solar",
+ "name": "suryasakti-overview",
+ "owner": "Administrator",
+ "page_name": "suryasakti-overview",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "ERP Administrator"
+  },
+  {
+   "role": "Management"
+  },
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "Sales Executive"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "Inventory Manager"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Warehouse Staff"
+  },
+  {
+   "role": "Installation Supervisor"
+  },
+  {
+   "role": "Installation Technician"
+  },
+  {
+   "role": "Service Manager"
+  },
+  {
+   "role": "Service Technician"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Logistics Executive"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Suryasakti Solar \u2014 Executive Overview"
+}

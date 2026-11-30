@@ -1,0 +1,71 @@
+{
+ "app": "suryasakti_solar",
+ "creation": "2026-11-30 13:59:43.758889",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "sun",
+   "link_to": "Suryasakti Solar",
+   "link_type": "Sidebar",
+   "title": "Suryasakti Solar"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "handshake-soft",
+   "link_to": "CRM",
+   "link_type": "Sidebar",
+   "title": "CRM"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "storefront-soft",
+   "link_to": "Selling",
+   "link_type": "Sidebar",
+   "title": "Sales"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "gantt-chart-soft",
+   "link_to": "Projects",
+   "link_type": "Sidebar",
+   "title": "Projects"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "shelf-rack-soft",
+   "link_to": "Stock",
+   "link_type": "Sidebar",
+   "title": "Inventory"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "shopping-cart-soft",
+   "link_to": "Buying",
+   "link_type": "Sidebar",
+   "title": "Purchase"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "calculator-soft",
+   "link_to": "Accounts",
+   "link_type": "Sidebar",
+   "title": "Accounts"
+  }
+ ],
+ "modified": "2026-11-30 13:59:43.758889",
+ "modified_by": "Administrator",
+ "name": "suryasakti_solar",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}
