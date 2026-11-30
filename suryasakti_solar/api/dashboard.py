@@ -23,6 +23,7 @@ NAVIGATION_SECTIONS = [
 		"doctype": "Lead",
 		"items": [
 			{"label": "Leads", "route": ["List", "Lead"], "doctype": "Lead"},
+			{"label": "Site Surveys", "route": ["List", "Solar Site Survey"], "doctype": "Solar Site Survey"},
 			{"label": "Opportunities", "route": ["List", "Opportunity"], "doctype": "Opportunity"},
 			{"label": "Customers", "route": ["List", "Customer"], "doctype": "Customer"},
 		],
@@ -46,6 +47,7 @@ NAVIGATION_SECTIONS = [
 		"doctype": "Project",
 		"items": [
 			{"label": "All Projects", "route": ["List", "Project"], "doctype": "Project"},
+			{"label": "Solar Project Hub", "route": ["solar-project-hub"], "doctype": "Project"},
 			{"label": "Project Tasks", "route": ["List", "Task"], "doctype": "Task"},
 		],
 	},

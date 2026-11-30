@@ -1,0 +1,117 @@
+.ss-hub {
+	display: grid;
+	gap: 1rem;
+	padding-block: 0.5rem 2rem;
+	color: var(--ss-text, #0f172a);
+}
+
+.ss-hub-hero {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	background: var(--ss-surface, #ffffff);
+	border: 1px solid var(--ss-border, #e2e8f0);
+	border-radius: var(--ss-radius, 10px);
+	box-shadow: var(--ss-shadow);
+	padding: 1rem 1.25rem;
+}
+
+.ss-hub-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.ss-hub-sub {
+	font-size: 12px;
+	color: var(--ss-text-muted, #64748b);
+}
+
+.ss-hub-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	border-block-end: 1px solid var(--ss-border, #e2e8f0);
+	padding-block-end: 0.65rem;
+}
+
+.ss-hub-tab {
+	padding-block: 0.42rem;
+	padding-inline: 0.85rem;
+	border: 1px solid var(--ss-border, #e2e8f0);
+	border-radius: 999px;
+	background: var(--ss-surface, #ffffff);
+	color: var(--ss-text-muted, #64748b);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ss-hub-tab.is-active {
+	background: var(--ss-green, #15803d);
+	border-color: var(--ss-green, #15803d);
+	color: #ffffff;
+}
+
+.ss-hub-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 0.85rem;
+}
+
+.ss-hub-stat {
+	background: var(--ss-surface, #ffffff);
+	border: 1px solid var(--ss-border, #e2e8f0);
+	border-radius: var(--ss-radius, 10px);
+	padding: 0.85rem 1rem;
+}
+
+.ss-hub-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	background: var(--ss-surface, #ffffff);
+	border: 1px solid var(--ss-border, #e2e8f0);
+	border-radius: var(--ss-radius, 10px);
+	overflow: clip;
+	font-size: 13px;
+}
+
+.ss-hub-table th,
+.ss-hub-table td {
+	padding: 0.6rem 0.85rem;
+	border-block-end: 1px solid var(--ss-border, #e2e8f0);
+	text-align: start;
+}
+
+.ss-hub-table th {
+	background: var(--ss-bg, #f8fafc);
+	font-size: 12px;
+	color: var(--ss-text-muted, #64748b);
+}
+
+.ss-photo-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 0.85rem;
+}
+
+.ss-photo-card {
+	background: var(--ss-surface, #ffffff);
+	border: 1px solid var(--ss-border, #e2e8f0);
+	border-radius: var(--ss-radius, 10px);
+	overflow: clip;
+}
+
+.ss-photo-card img {
+	inline-size: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	display: block;
+}
+
+.ss-photo-cap {
+	padding: 0.5rem 0.7rem;
+	font-size: 12px;
+}

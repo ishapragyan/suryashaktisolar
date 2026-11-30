@@ -1,0 +1,300 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-11-30 14:21:46.934618",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "lead",
+  "customer",
+  "customer_name",
+  "project",
+  "site_address",
+  "site_location",
+  "column_break_meta",
+  "survey_date",
+  "surveyor",
+  "survey_status",
+  "section_technical",
+  "roof_type",
+  "available_roof_area",
+  "roof_condition",
+  "shadow_analysis",
+  "column_break_tech",
+  "recommended_capacity_kw",
+  "recommended_system_type",
+  "connection_type",
+  "meter_details",
+  "electrical_infrastructure",
+  "section_notes",
+  "customer_requirements",
+  "survey_report",
+  "surveyor_remarks"
+ ],
+ "fields": [
+  {
+   "default": "SSS-.YYYY.-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "SSS-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Lead",
+   "options": "Lead"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer / Prospect Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "site_address",
+   "fieldtype": "Link",
+   "label": "Site Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "site_location",
+   "fieldtype": "Data",
+   "label": "Site Location"
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "survey_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Survey Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "surveyor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Surveyor",
+   "options": "Employee"
+  },
+  {
+   "default": "Scheduled",
+   "fieldname": "survey_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Survey Status",
+   "options": "Scheduled\nIn Progress\nCompleted\nApproved\nRejected",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_technical",
+   "fieldtype": "Section Break",
+   "label": "Site & Roof Assessment"
+  },
+  {
+   "fieldname": "roof_type",
+   "fieldtype": "Select",
+   "label": "Roof Type",
+   "options": "\nRCC Flat Roof\nMetal Sheet / Tin Shed\nTiled / Sloped\nGround Mount\nOther"
+  },
+  {
+   "fieldname": "available_roof_area",
+   "fieldtype": "Float",
+   "label": "Available Roof Area (Sq. Ft.)"
+  },
+  {
+   "fieldname": "roof_condition",
+   "fieldtype": "Select",
+   "label": "Roof Condition",
+   "options": "\nGood\nFair\nNeeds Repair\nUnsuitable"
+  },
+  {
+   "fieldname": "shadow_analysis",
+   "fieldtype": "Select",
+   "label": "Shadow Analysis",
+   "options": "\nShadow Free\nPartial Morning Shadow\nPartial Evening Shadow\nHeavy Shading"
+  },
+  {
+   "fieldname": "column_break_tech",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recommended_capacity_kw",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Recommended Capacity (kW)"
+  },
+  {
+   "fieldname": "recommended_system_type",
+   "fieldtype": "Select",
+   "label": "Recommended System Type",
+   "options": "\nOn-Grid\nOff-Grid\nHybrid"
+  },
+  {
+   "fieldname": "connection_type",
+   "fieldtype": "Select",
+   "label": "Electricity Connection Type",
+   "options": "\nSingle Phase\nThree Phase\nHT Connection"
+  },
+  {
+   "fieldname": "meter_details",
+   "fieldtype": "Data",
+   "label": "Meter Details"
+  },
+  {
+   "fieldname": "electrical_infrastructure",
+   "fieldtype": "Small Text",
+   "label": "Existing Electrical Infrastructure"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Requirements & Survey Report"
+  },
+  {
+   "fieldname": "customer_requirements",
+   "fieldtype": "Small Text",
+   "label": "Customer Requirements"
+  },
+  {
+   "fieldname": "survey_report",
+   "fieldtype": "Text Editor",
+   "label": "Survey Report"
+  },
+  {
+   "fieldname": "surveyor_remarks",
+   "fieldtype": "Small Text",
+   "label": "Surveyor Remarks"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 14:21:46.934618",
+ "modified_by": "Administrator",
+ "module": "Suryasakti Solar",
+ "name": "Solar Site Survey",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ERP Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Management",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Executive",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Installation Supervisor",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "lead,customer,project,survey_status",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer_name",
+ "track_changes": 1
+}

@@ -52,7 +52,12 @@ app_include_css = "/assets/suryasakti_solar/css/suryasakti_solar.css"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	"Lead": "public/js/lead.js",
+	"Quotation": "public/js/quotation.js",
+	"Sales Order": "public/js/sales_order.js",
+	"Project": "public/js/project.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -160,13 +165,20 @@ after_migrate = "suryasakti_solar.install.after_migrate"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Lead": {
+		"validate": "suryasakti_solar.custom.lead.validate_solar_lead",
+		"after_insert": "suryasakti_solar.custom.lead.create_lead_followup_todo",
+	},
+	"Quotation": {
+		"validate": "suryasakti_solar.custom.sales.validate_solar_quotation",
+		"on_submit": "suryasakti_solar.custom.sales.on_submit_solar_quotation",
+	},
+	"Sales Order": {
+		"validate": "suryasakti_solar.custom.sales.validate_solar_sales_order",
+		"on_submit": "suryasakti_solar.custom.sales.on_submit_solar_sales_order",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
@@ -212,9 +224,10 @@ after_migrate = "suryasakti_solar.install.after_migrate"
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "suryasakti_solar.task.get_dashboard_data"
-# }
+override_doctype_dashboards = {
+	"Lead": "suryasakti_solar.custom.lead.get_lead_dashboard_data",
+	"Project": "suryasakti_solar.custom.sales.get_project_dashboard_data",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #

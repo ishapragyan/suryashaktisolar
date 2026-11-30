@@ -1,0 +1,227 @@
+import frappe
+from frappe.utils import flt
+
+from suryasakti_solar.api.permissions import require_suryasakti_access
+
+IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")
+
+
+def _safe_list(doctype, filters, fields, order_by="modified desc", limit=50):
+	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "read"):
+		return []
+	return frappe.get_list(doctype, filters=filters, fields=fields, order_by=order_by, limit=limit)
+
+
+@frappe.whitelist()
+def get_project_hub_data(project):
+	"""Return all 10 tabs of connected Project data using permission-aware queries."""
+	require_suryasakti_access()
+	proj = frappe.get_doc("Project", project)
+	proj.check_permission("read")
+
+	currency = frappe.db.get_value("Company", proj.company, "default_currency") or "INR"
+	customer_doc = None
+	if proj.customer and frappe.has_permission("Customer", "read"):
+		customer_doc = frappe.db.get_value(
+			"Customer",
+			proj.customer,
+			["name", "customer_name", "customer_group", "territory", "mobile_no", "email_id", "gstin"],
+			as_dict=True,
+		)
+
+	site_address = None
+	if proj.get("site_address") and frappe.has_permission("Address", "read"):
+		site_address = frappe.db.get_value(
+			"Address",
+			proj.site_address,
+			["name", "address_title", "address_line1", "city", "state", "pincode"],
+			as_dict=True,
+		)
+
+	surveys = _safe_list(
+		"Solar Site Survey",
+		{"project": proj.name},
+		["name", "survey_date", "surveyor", "survey_status", "recommended_capacity_kw", "roof_type"],
+	)
+	if not surveys and proj.get("solar_site_survey"):
+		surveys = _safe_list(
+			"Solar Site Survey",
+			{"name": proj.solar_site_survey},
+			["name", "survey_date", "surveyor", "survey_status", "recommended_capacity_kw", "roof_type"],
+		)
+
+	quotations = _safe_list(
+		"Quotation",
+		{"solar_project": proj.name},
+		["name", "party_name", "transaction_date", "grand_total", "status"],
+	)
+	if not quotations and proj.get("quotation"):
+		quotations = _safe_list(
+			"Quotation",
+			{"name": proj.quotation},
+			["name", "party_name", "transaction_date", "grand_total", "status"],
+		)
+
+	sales_orders = _safe_list(
+		"Sales Order",
+		{"project": proj.name},
+		["name", "customer_name", "transaction_date", "grand_total", "per_delivered", "status"],
+	)
+
+	material_requests = _safe_list(
+		"Material Request",
+		{"project": proj.name} if frappe.db.has_column("Material Request", "project") else {"name": ["in", []]},
+		["name", "material_request_type", "transaction_date", "status"],
+	)
+	if not material_requests and frappe.has_permission("Material Request", "read"):
+		mr_names = frappe.get_all(
+			"Material Request Item",
+			filters={"project": proj.name},
+			pluck="parent",
+			distinct=True,
+		)
+		if mr_names:
+			material_requests = _safe_list(
+				"Material Request",
+				{"name": ["in", mr_names]},
+				["name", "material_request_type", "transaction_date", "status"],
+			)
+
+	stock_entries = _safe_list(
+		"Stock Entry",
+		{"project": proj.name},
+		["name", "stock_entry_type", "posting_date", "total_outgoing_value", "docstatus"],
+	)
+
+	purchase_orders = []
+	if frappe.has_permission("Purchase Order", "read"):
+		po_names = frappe.get_all(
+			"Purchase Order Item",
+			filters={"project": proj.name},
+			pluck="parent",
+			distinct=True,
+		)
+		if po_names:
+			purchase_orders = _safe_list(
+				"Purchase Order",
+				{"name": ["in", po_names]},
+				["name", "supplier_name", "transaction_date", "grand_total", "status"],
+			)
+
+	purchase_receipts = _safe_list(
+		"Purchase Receipt",
+		{"project": proj.name},
+		["name", "supplier_name", "posting_date", "grand_total", "status"],
+	)
+
+	tasks = _safe_list(
+		"Task",
+		{"project": proj.name},
+		["name", "subject", "status", "priority", "progress", "exp_start_date", "exp_end_date"],
+		order_by="creation asc",
+	)
+
+	delivery_notes = _safe_list(
+		"Delivery Note",
+		{"project": proj.name},
+		["name", "customer_name", "posting_date", "grand_total", "ewaybill", "status"],
+	)
+	dn_names = [d.name for d in delivery_notes]
+	ewaybills = (
+		_safe_list(
+			"e-Waybill Log",
+			{"reference_doctype": "Delivery Note", "reference_name": ["in", dn_names]},
+			["name", "reference_name", "created_on", "valid_upto", "is_cancelled"],
+		)
+		if dn_names
+		else []
+	)
+
+	sales_invoices = _safe_list(
+		"Sales Invoice",
+		{"project": proj.name, "docstatus": ["!=", 2]},
+		["name", "posting_date", "grand_total", "outstanding_amount", "status"],
+	)
+	purchase_invoices = _safe_list(
+		"Purchase Invoice",
+		{"project": proj.name, "docstatus": ["!=", 2]},
+		["name", "supplier_name", "posting_date", "grand_total", "outstanding_amount", "status"],
+	)
+
+	attached_targets = [("Project", proj.name)]
+	for s in surveys:
+		attached_targets.append(("Solar Site Survey", s.name))
+	for so in sales_orders:
+		attached_targets.append(("Sales Order", so.name))
+
+	files = []
+	if frappe.has_permission("File", "read"):
+		or_filters = [
+			["File", "attached_to_doctype", "=", dt]
+			for dt, _dn in attached_targets
+		]
+		candidate_files = frappe.get_list(
+			"File",
+			filters={"attached_to_name": ["in", [dn for _dt, dn in attached_targets]]},
+			fields=["name", "file_name", "file_url", "attached_to_doctype", "attached_to_name", "creation"],
+			order_by="creation desc",
+			limit=100,
+		)
+		target_set = set(attached_targets)
+		files = [f for f in candidate_files if (f.attached_to_doctype, f.attached_to_name) in target_set]
+
+	photos = [f for f in files if (f.file_name or "").lower().endswith(IMAGE_EXTENSIONS)]
+	documents = [f for f in files if not (f.file_name or "").lower().endswith(IMAGE_EXTENSIONS)]
+
+	versions = frappe.get_all(
+		"Version",
+		filters={"ref_doctype": "Project", "docname": proj.name},
+		fields=["name", "owner", "creation"],
+		order_by="creation desc",
+		limit=15,
+	)
+
+	contract_value = sum(flt(so.grand_total) for so in sales_orders if so.status != "Cancelled") or flt(proj.estimated_costing)
+	outstanding = sum(flt(si.outstanding_amount) for si in sales_invoices)
+	invoiced_total = sum(flt(si.grand_total) for si in sales_invoices)
+	expense_total = sum(flt(pi.grand_total) for pi in purchase_invoices)
+	pending_tasks = sum(1 for t in tasks if t.status in ("Open", "Working", "Pending Review", "Overdue"))
+
+	return {
+		"currency": currency,
+		"project": {
+			"name": proj.name,
+			"project_name": proj.project_name,
+			"status": proj.status,
+			"solar_project_stage": proj.get("solar_project_stage") or "Planning",
+			"company": proj.company,
+			"customer": proj.customer,
+			"system_capacity_kw": proj.get("system_capacity_kw") or 0,
+			"project_manager": proj.get("project_manager"),
+			"expected_start_date": str(proj.expected_start_date or ""),
+			"expected_end_date": str(proj.expected_end_date or ""),
+			"percent_complete": flt(proj.percent_complete),
+			"contract_value": contract_value,
+			"pending_tasks": pending_tasks,
+			"outstanding_payments": outstanding,
+			"invoiced_total": invoiced_total,
+			"expense_total": expense_total,
+		},
+		"customer": customer_doc,
+		"site_address": site_address,
+		"surveys": surveys,
+		"quotations": quotations,
+		"sales_orders": sales_orders,
+		"material_requests": material_requests,
+		"stock_entries": stock_entries,
+		"purchase_orders": purchase_orders,
+		"purchase_receipts": purchase_receipts,
+		"tasks": tasks,
+		"delivery_notes": delivery_notes,
+		"ewaybills": ewaybills,
+		"documents": documents,
+		"photos": photos,
+		"sales_invoices": sales_invoices,
+		"purchase_invoices": purchase_invoices,
+		"activity": versions,
+	}
