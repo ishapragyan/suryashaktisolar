@@ -1,14 +1,17 @@
 from suryasakti_solar.setup.custom_fields import ensure_solar_custom_fields
+from suryasakti_solar.setup.inventory import ensure_solar_item_groups_and_warehouses
 from suryasakti_solar.setup.roles import ensure_suryasakti_roles
 
 
 def after_install():
-	"""Provision initial Suryasakti Solar roles and custom fields."""
+	"""Provision initial Suryasakti Solar roles, custom fields, and inventory masters."""
 	ensure_suryasakti_roles()
 	ensure_solar_custom_fields()
+	ensure_solar_item_groups_and_warehouses()
 
 
 def after_migrate():
-	"""Ensure Suryasakti Solar roles and custom fields stay synced after migrations."""
+	"""Ensure Suryasakti Solar roles, custom fields, and inventory masters stay synced."""
 	ensure_suryasakti_roles()
 	ensure_solar_custom_fields()
+	ensure_solar_item_groups_and_warehouses()

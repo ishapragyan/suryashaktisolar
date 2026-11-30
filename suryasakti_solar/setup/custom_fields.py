@@ -256,6 +256,73 @@ SOLAR_CUSTOM_FIELDS = {
 			"module": "Suryasakti Solar",
 		},
 	],
+	"Item": [
+		{
+			"fieldname": "solar_section",
+			"label": "Solar Specifications",
+			"fieldtype": "Section Break",
+			"insert_after": "item_group",
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "solar_category",
+			"label": "Solar Category",
+			"fieldtype": "Select",
+			"options": "\nSolar Panels\nSolar Inverters\nSolar Batteries\nMounting Structures\nDC Cables\nAC Cables\nConnectors\nJunction Boxes\nProtection Devices\nEarthing Materials\nElectrical Accessories\nTools\nInstallation Consumables\nFinished Solar Systems",
+			"insert_after": "solar_section",
+			"in_standard_filter": 1,
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "solar_model",
+			"label": "Model",
+			"fieldtype": "Data",
+			"insert_after": "solar_category",
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "solar_manufacturer",
+			"label": "Manufacturer",
+			"fieldtype": "Data",
+			"insert_after": "solar_model",
+			"module": "Suryasakti Solar",
+		},
+	],
+	"Supplier": [
+		{
+			"fieldname": "solar_section",
+			"label": "Solar Vendor Details",
+			"fieldtype": "Section Break",
+			"insert_after": "supplier_group",
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "supplier_category",
+			"label": "Supplier Category",
+			"fieldtype": "Select",
+			"options": "\nPanel Manufacturer\nInverter & Battery Supplier\nBOS & Electrical\nMounting & Fabrication\nLogistics & Transport\nInstallation Subcontractor",
+			"insert_after": "solar_section",
+			"in_standard_filter": 1,
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "vendor_status",
+			"label": "Vendor Status",
+			"fieldtype": "Select",
+			"options": "Active\nUnder Review\nBlocked",
+			"default": "Active",
+			"insert_after": "supplier_category",
+			"in_standard_filter": 1,
+			"module": "Suryasakti Solar",
+		},
+		{
+			"fieldname": "products_supplied",
+			"label": "Products Supplied",
+			"fieldtype": "Small Text",
+			"insert_after": "vendor_status",
+			"module": "Suryasakti Solar",
+		},
+	],
 }
 
 

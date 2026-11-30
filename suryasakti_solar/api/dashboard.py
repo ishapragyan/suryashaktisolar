@@ -70,6 +70,7 @@ NAVIGATION_SECTIONS = [
 		"doctype": "Item",
 		"items": [
 			{"label": "Items", "route": ["List", "Item"], "doctype": "Item"},
+			{"label": "Material Planning", "route": ["List", "Solar Material Requirement"], "doctype": "Solar Material Requirement"},
 			{"label": "Warehouses", "route": ["List", "Warehouse"], "doctype": "Warehouse"},
 			{"label": "Stock Entries", "route": ["List", "Stock Entry"], "doctype": "Stock Entry"},
 			{"label": "Material Requests", "route": ["List", "Material Request"], "doctype": "Material Request"},

@@ -68,6 +68,12 @@ def get_project_hub_data(project):
 		["name", "customer_name", "transaction_date", "grand_total", "per_delivered", "status"],
 	)
 
+	material_planning = _safe_list(
+		"Solar Material Requirement",
+		{"project": proj.name},
+		["name", "sales_order", "required_by_date", "status"],
+	)
+
 	material_requests = _safe_list(
 		"Material Request",
 		{"project": proj.name} if frappe.db.has_column("Material Request", "project") else {"name": ["in", []]},
@@ -81,7 +87,13 @@ def get_project_hub_data(project):
 			distinct=True,
 		)
 		if mr_names:
-			material_requests = _safe_list(
+			material_planning = _safe_list(
+		"Solar Material Requirement",
+		{"project": proj.name},
+		["name", "sales_order", "required_by_date", "status"],
+	)
+
+	material_requests = _safe_list(
 				"Material Request",
 				{"name": ["in", mr_names]},
 				["name", "material_request_type", "transaction_date", "status"],
@@ -212,6 +224,7 @@ def get_project_hub_data(project):
 		"surveys": surveys,
 		"quotations": quotations,
 		"sales_orders": sales_orders,
+		"material_planning": material_planning,
 		"material_requests": material_requests,
 		"stock_entries": stock_entries,
 		"purchase_orders": purchase_orders,

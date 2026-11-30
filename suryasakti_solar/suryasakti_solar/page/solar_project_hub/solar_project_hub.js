@@ -137,7 +137,8 @@ class SolarProjectHub {
 				`;
 			case "materials":
 				return `
-					${this._table([{ label: __("Material Request"), field: "name" }, { label: __("Type"), field: "material_request_type" }, { label: __("Date"), field: "transaction_date" }, { label: __("Status"), field: "status" }], d.material_requests, "Material Request")}
+					${this._table([{ label: __("Material Plan"), field: "name" }, { label: __("Sales Order"), field: "sales_order" }, { label: __("Required By"), field: "required_by_date" }, { label: __("Status"), field: "status" }], d.material_planning, "Solar Material Requirement")}
+					<div class="mt-3">${this._table([{ label: __("Material Request"), field: "name" }, { label: __("Type"), field: "material_request_type" }, { label: __("Date"), field: "transaction_date" }, { label: __("Status"), field: "status" }], d.material_requests, "Material Request")}</div>
 					<div class="mt-3">${this._table([{ label: __("Stock Entry"), field: "name" }, { label: __("Purpose"), field: "stock_entry_type" }, { label: __("Date"), field: "posting_date" }, { label: __("Value"), field: "total_outgoing_value", currency: true }], d.stock_entries, "Stock Entry")}</div>
 				`;
 			case "procurement":
