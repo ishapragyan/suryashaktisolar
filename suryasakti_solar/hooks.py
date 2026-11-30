@@ -58,6 +58,7 @@ doctype_js = {
 	"Sales Order": "public/js/sales_order.js",
 	"Project": "public/js/project.js",
 	"Delivery Note": "public/js/delivery_note.js",
+	"Issue": "public/js/issue.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
@@ -179,6 +180,9 @@ doc_events = {
 		"validate": "suryasakti_solar.custom.sales.validate_solar_sales_order",
 		"on_submit": "suryasakti_solar.custom.sales.on_submit_solar_sales_order",
 	},
+	"Issue": {
+		"validate": "suryasakti_solar.custom.issue.validate_solar_issue",
+	},
 }
 
 # Scheduled Tasks
@@ -228,6 +232,7 @@ doc_events = {
 override_doctype_dashboards = {
 	"Lead": "suryasakti_solar.custom.lead.get_lead_dashboard_data",
 	"Project": "suryasakti_solar.custom.sales.get_project_dashboard_data",
+	"Issue": "suryasakti_solar.custom.issue.get_issue_dashboard_data",
 }
 
 # exempt linked doctypes from being automatically cancelled

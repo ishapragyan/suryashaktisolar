@@ -147,7 +147,11 @@ class SolarProjectHub {
 					<div class="mt-3">${this._table([{ label: __("Purchase Receipt"), field: "name" }, { label: __("Supplier"), field: "supplier_name" }, { label: __("Date"), field: "posting_date" }, { label: __("Grand Total"), field: "grand_total", currency: true }], d.purchase_receipts, "Purchase Receipt")}</div>
 				`;
 			case "installation":
-				return this._table([{ label: __("Task"), field: "name" }, { label: __("Subject"), field: "subject" }, { label: __("Status"), field: "status" }, { label: __("Progress %"), field: "progress" }, { label: __("Due Date"), field: "exp_end_date" }], d.tasks, "Task");
+				return `
+					${this._table([{ label: __("Solar Installation"), field: "name" }, { label: __("Stage"), field: "stage" }, { label: __("Progress %"), field: "completion_percentage" }, { label: __("Start Date"), field: "installation_date" }], d.installations, "Solar Installation")}
+					<div class="mt-3">${this._table([{ label: __("QC Inspection"), field: "name" }, { label: __("Installation"), field: "installation" }, { label: __("Date"), field: "inspection_date" }, { label: __("Result"), field: "inspection_result" }], d.inspections, "Installation Inspection")}</div>
+					<div class="mt-3">${this._table([{ label: __("Task"), field: "name" }, { label: __("Subject"), field: "subject" }, { label: __("Status"), field: "status" }, { label: __("Progress %"), field: "progress" }, { label: __("Due Date"), field: "exp_end_date" }], d.tasks, "Task")}</div>
+				`;
 			case "logistics":
 				return `
 					${this._table([{ label: __("Solar E-Way Bill"), field: "name" }, { label: __("Delivery Note"), field: "delivery_note" }, { label: __("E-Way Bill No."), field: "e_waybill_number" }, { label: __("Valid Upto"), field: "valid_upto" }, { label: __("Status"), field: "status" }], d.solar_eway_bills, "Solar E-Way Bill")}

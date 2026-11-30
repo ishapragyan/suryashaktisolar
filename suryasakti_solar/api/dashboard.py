@@ -55,11 +55,14 @@ NAVIGATION_SECTIONS = [
 		"key": "installation",
 		"label": "Installation",
 		"icon": "wrench",
-		"route": ["List", "Task"],
-		"doctype": "Task",
+		"route": ["List", "Solar Installation"],
+		"doctype": "Solar Installation",
 		"items": [
+			{"label": "Solar Installations", "route": ["List", "Solar Installation"], "doctype": "Solar Installation"},
+			{"label": "Quality Inspections", "route": ["List", "Installation Inspection"], "doctype": "Installation Inspection"},
+			{"label": "Commissioning", "route": ["List", "Solar Commissioning"], "doctype": "Solar Commissioning"},
+			{"label": "Customer Handover", "route": ["List", "Solar Handover"], "doctype": "Solar Handover"},
 			{"label": "Installation Tasks", "route": ["List", "Task"], "doctype": "Task"},
-			{"label": "Task Gantt", "route": ["Gantt", "Task"], "doctype": "Task"},
 		],
 	},
 	{
@@ -117,10 +120,11 @@ NAVIGATION_SECTIONS = [
 		"key": "documents",
 		"label": "Documents",
 		"icon": "file-text",
-		"route": ["List", "File"],
+		"route": ["solar-documents"],
 		"doctype": "File",
 		"items": [
-			{"label": "All Files & Photos", "route": ["List", "File"], "doctype": "File"},
+			{"label": "Documents & Photo Gallery", "route": ["solar-documents"], "doctype": "File"},
+			{"label": "All Files", "route": ["List", "File"], "doctype": "File"},
 		],
 	},
 	{
@@ -131,6 +135,7 @@ NAVIGATION_SECTIONS = [
 		"doctype": "Issue",
 		"items": [
 			{"label": "Service Requests", "route": ["List", "Issue"], "doctype": "Issue"},
+			{"label": "Service Visits", "route": ["List", "Solar Service Visit"], "doctype": "Solar Service Visit"},
 		],
 	},
 	{

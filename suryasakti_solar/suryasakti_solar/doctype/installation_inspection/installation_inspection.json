@@ -1,0 +1,240 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-11-30 15:07:23.917283",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "installation",
+  "project",
+  "inspector",
+  "inspection_date",
+  "inspection_result",
+  "section_checks",
+  "electrical_safety_ok",
+  "wiring_inspection_ok",
+  "panel_alignment_ok",
+  "mounting_inspection_ok",
+  "column_break_qc",
+  "inverter_config_ok",
+  "earthing_verified_ok",
+  "performance_testing_ok",
+  "section_actions",
+  "corrective_actions",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "default": "SQC-.YYYY.-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "SQC-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "installation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Solar Installation",
+   "options": "Solar Installation",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "installation.project",
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Project",
+   "options": "Project",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inspector",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Inspector",
+   "options": "Employee"
+  },
+  {
+   "default": "Today",
+   "fieldname": "inspection_date",
+   "fieldtype": "Date",
+   "label": "Inspection Date",
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "inspection_result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Inspection Result",
+   "options": "Pending\nPassed\nFailed\nCorrective Action Required",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_checks",
+   "fieldtype": "Section Break",
+   "label": "Mandatory Quality & Safety Checks"
+  },
+  {
+   "default": "0",
+   "fieldname": "electrical_safety_ok",
+   "fieldtype": "Check",
+   "label": "Electrical Safety Checklist Passed"
+  },
+  {
+   "default": "0",
+   "fieldname": "wiring_inspection_ok",
+   "fieldtype": "Check",
+   "label": "Wiring Inspection Passed"
+  },
+  {
+   "default": "0",
+   "fieldname": "panel_alignment_ok",
+   "fieldtype": "Check",
+   "label": "Panel Alignment Passed"
+  },
+  {
+   "default": "0",
+   "fieldname": "mounting_inspection_ok",
+   "fieldtype": "Check",
+   "label": "Mounting Inspection Passed"
+  },
+  {
+   "fieldname": "column_break_qc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "inverter_config_ok",
+   "fieldtype": "Check",
+   "label": "Inverter Configuration Verified"
+  },
+  {
+   "default": "0",
+   "fieldname": "earthing_verified_ok",
+   "fieldtype": "Check",
+   "label": "Earthing Verification Passed"
+  },
+  {
+   "default": "0",
+   "fieldname": "performance_testing_ok",
+   "fieldtype": "Check",
+   "label": "Performance Testing Passed"
+  },
+  {
+   "fieldname": "section_actions",
+   "fieldtype": "Section Break",
+   "label": "Findings & Corrective Actions"
+  },
+  {
+   "fieldname": "corrective_actions",
+   "fieldtype": "Small Text",
+   "label": "Corrective Actions"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 15:07:23.917283",
+ "modified_by": "Administrator",
+ "module": "Suryasakti Solar",
+ "name": "Installation Inspection",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ERP Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Management",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Installation Supervisor",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Installation Technician",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "installation,project,inspection_result",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "installation",
+ "track_changes": 1
+}

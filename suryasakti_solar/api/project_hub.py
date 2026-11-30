@@ -126,6 +126,22 @@ def get_project_hub_data(project):
 		["name", "supplier_name", "posting_date", "grand_total", "status"],
 	)
 
+	installations = _safe_list(
+		"Solar Installation",
+		{"project": proj.name},
+		["name", "stage", "completion_percentage", "installation_date", "team_leader"],
+	)
+	inspections = _safe_list(
+		"Installation Inspection",
+		{"project": proj.name},
+		["name", "installation", "inspection_date", "inspection_result"],
+	)
+	service_visits = _safe_list(
+		"Solar Service Visit",
+		{"project": proj.name},
+		["name", "issue", "technician", "visit_date", "visit_status"],
+	)
+
 	tasks = _safe_list(
 		"Task",
 		{"project": proj.name},
@@ -234,6 +250,9 @@ def get_project_hub_data(project):
 		"stock_entries": stock_entries,
 		"purchase_orders": purchase_orders,
 		"purchase_receipts": purchase_receipts,
+		"installations": installations,
+		"inspections": inspections,
+		"service_visits": service_visits,
 		"tasks": tasks,
 		"delivery_notes": delivery_notes,
 		"solar_eway_bills": solar_eway_bills,
