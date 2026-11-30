@@ -150,7 +150,8 @@ class SolarProjectHub {
 				return this._table([{ label: __("Task"), field: "name" }, { label: __("Subject"), field: "subject" }, { label: __("Status"), field: "status" }, { label: __("Progress %"), field: "progress" }, { label: __("Due Date"), field: "exp_end_date" }], d.tasks, "Task");
 			case "logistics":
 				return `
-					${this._table([{ label: __("Delivery Note"), field: "name" }, { label: __("Customer"), field: "customer_name" }, { label: __("Date"), field: "posting_date" }, { label: __("E-Way Bill"), field: "ewaybill" }, { label: __("Status"), field: "status" }], d.delivery_notes, "Delivery Note")}
+					${this._table([{ label: __("Solar E-Way Bill"), field: "name" }, { label: __("Delivery Note"), field: "delivery_note" }, { label: __("E-Way Bill No."), field: "e_waybill_number" }, { label: __("Valid Upto"), field: "valid_upto" }, { label: __("Status"), field: "status" }], d.solar_eway_bills, "Solar E-Way Bill")}
+					<div class="mt-3">${this._table([{ label: __("Delivery Note"), field: "name" }, { label: __("Customer"), field: "customer_name" }, { label: __("Date"), field: "posting_date" }, { label: __("E-Way Bill"), field: "ewaybill" }, { label: __("Status"), field: "status" }], d.delivery_notes, "Delivery Note")}</div>
 					<div class="mt-3">${this._table([{ label: __("e-Waybill Log"), field: "name" }, { label: __("Reference"), field: "reference_name" }, { label: __("Created On"), field: "created_on" }, { label: __("Valid Upto"), field: "valid_upto" }], d.ewaybills, "e-Waybill Log")}</div>
 				`;
 			case "documents":

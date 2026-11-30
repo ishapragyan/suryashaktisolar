@@ -1,0 +1,26 @@
+.ss-log-page {
+	display: grid;
+	gap: 1rem;
+	padding-block: 0.5rem 2rem;
+	color: var(--ss-text, #0f172a);
+}
+
+.ss-log-banner {
+	padding: 0.75rem 1rem;
+	border-radius: var(--ss-radius, 10px);
+	font-size: 13px;
+	font-weight: 500;
+	border: 1px solid var(--ss-border, #e2e8f0);
+}
+
+.ss-log-banner.is-demo {
+	background: var(--ss-amber-soft, #fef3c7);
+	border-color: #f59e0b;
+	color: #92400e;
+}
+
+.ss-log-banner.is-live {
+	background: var(--ss-green-soft, #dcfce7);
+	border-color: var(--ss-green, #15803d);
+	color: var(--ss-green, #15803d);
+}

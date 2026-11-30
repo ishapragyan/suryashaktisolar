@@ -82,9 +82,14 @@ def on_submit_solar_sales_order(doc, method=None):
 
 
 def get_project_dashboard_data(data):
-	"""Append Solar Site Survey and Solar Material Requirement to Project Connections."""
+	"""Append Solar Site Survey, Material Requirement, and E-Way Bill to Project Connections."""
 	transactions = data.setdefault("transactions", [])
-	transactions.append({"label": _("Solar Engineering"), "items": ["Solar Site Survey", "Solar Material Requirement"]})
+	transactions.append(
+		{
+			"label": _("Solar Engineering"),
+			"items": ["Solar Site Survey", "Solar Material Requirement", "Solar E-Way Bill"],
+		}
+	)
 	return data
 
 

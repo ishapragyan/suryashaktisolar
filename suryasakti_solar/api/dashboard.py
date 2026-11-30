@@ -104,9 +104,11 @@ NAVIGATION_SECTIONS = [
 		"key": "logistics",
 		"label": "Logistics & E-Way Bills",
 		"icon": "truck",
-		"route": ["List", "Delivery Note"],
-		"doctype": "Delivery Note",
+		"route": ["solar-logistics"],
+		"doctype": "Solar E-Way Bill",
 		"items": [
+			{"label": "Logistics Dashboard", "route": ["solar-logistics"], "doctype": "Solar E-Way Bill"},
+			{"label": "Solar E-Way Bills", "route": ["List", "Solar E-Way Bill"], "doctype": "Solar E-Way Bill"},
 			{"label": "Delivery Notes", "route": ["List", "Delivery Note"], "doctype": "Delivery Note"},
 			{"label": "e-Waybill Logs", "route": ["List", "e-Waybill Log"], "doctype": "e-Waybill Log"},
 		],

@@ -138,6 +138,11 @@ def get_project_hub_data(project):
 		{"project": proj.name},
 		["name", "customer_name", "posting_date", "grand_total", "ewaybill", "status"],
 	)
+	solar_eway_bills = _safe_list(
+		"Solar E-Way Bill",
+		{"project": proj.name},
+		["name", "delivery_note", "e_waybill_number", "is_demo_simulated", "valid_upto", "status"],
+	)
 	dn_names = [d.name for d in delivery_notes]
 	ewaybills = (
 		_safe_list(
@@ -231,6 +236,7 @@ def get_project_hub_data(project):
 		"purchase_receipts": purchase_receipts,
 		"tasks": tasks,
 		"delivery_notes": delivery_notes,
+		"solar_eway_bills": solar_eway_bills,
 		"ewaybills": ewaybills,
 		"documents": documents,
 		"photos": photos,

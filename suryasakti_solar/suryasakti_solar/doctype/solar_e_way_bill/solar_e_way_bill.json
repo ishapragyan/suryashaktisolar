@@ -1,0 +1,486 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-11-30 14:53:28.766620",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "status",
+  "demo_mode",
+  "is_demo_simulated",
+  "column_break_top",
+  "company",
+  "project",
+  "e_waybill_number",
+  "e_waybill_log",
+  "section_transaction",
+  "delivery_note",
+  "sales_invoice",
+  "purchase_receipt",
+  "party_type",
+  "party",
+  "party_name",
+  "column_break_txn",
+  "document_number",
+  "document_date",
+  "transaction_value",
+  "supply_type",
+  "sub_supply_type",
+  "reason_for_transportation",
+  "section_gst",
+  "supplier_gstin",
+  "recipient_gstin",
+  "dispatch_address",
+  "ship_to_address",
+  "column_break_gst",
+  "place_of_supply",
+  "state",
+  "pincode",
+  "hsn_summary",
+  "section_transport",
+  "transporter",
+  "transporter_id",
+  "transporter_name",
+  "transporter_doc_no",
+  "column_break_trans",
+  "transporter_doc_date",
+  "mode_of_transport",
+  "vehicle_no",
+  "vehicle_type",
+  "distance_km",
+  "section_generated",
+  "generated_on",
+  "valid_upto",
+  "cancelled_on",
+  "cancellation_reason",
+  "column_break_gen",
+  "extension_details",
+  "error_message",
+  "api_response"
+ ],
+ "fields": [
+  {
+   "default": "SEWB-.YYYY.-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "SEWB-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nValidated\nReady for Generation\nGenerated\nIn Transit\nDelivered\nFailed\nCancelled\nExpired\nExtended",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "demo_mode",
+   "fieldtype": "Check",
+   "label": "Demo Mode"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_demo_simulated",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Simulated (Non-Official Demo)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_top",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "e_waybill_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "E-Way Bill Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "e_waybill_log",
+   "fieldtype": "Link",
+   "label": "India Compliance Log",
+   "options": "e-Waybill Log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_transaction",
+   "fieldtype": "Section Break",
+   "label": "Transaction Details"
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Delivery Note",
+   "options": "Delivery Note"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "label": "Purchase Receipt",
+   "options": "Purchase Receipt"
+  },
+  {
+   "default": "Customer",
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "label": "Party Type",
+   "options": "Customer\nSupplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Customer / Supplier",
+   "options": "party_type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Party Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_txn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "document_number",
+   "fieldtype": "Data",
+   "label": "Document Number"
+  },
+  {
+   "default": "Today",
+   "fieldname": "document_date",
+   "fieldtype": "Date",
+   "label": "Document Date"
+  },
+  {
+   "fieldname": "transaction_value",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Transaction Value"
+  },
+  {
+   "default": "Outward",
+   "fieldname": "supply_type",
+   "fieldtype": "Select",
+   "label": "Supply Type",
+   "options": "Outward\nInward",
+   "reqd": 1
+  },
+  {
+   "default": "Supply",
+   "fieldname": "sub_supply_type",
+   "fieldtype": "Select",
+   "label": "Sub-Supply Type",
+   "options": "Supply\nExport\nJob Work\nSKD/CKD/Lots\nFor Own Use\nOthers"
+  },
+  {
+   "fieldname": "reason_for_transportation",
+   "fieldtype": "Small Text",
+   "label": "Reason for Transportation"
+  },
+  {
+   "fieldname": "section_gst",
+   "fieldtype": "Section Break",
+   "label": "GST & Address Details"
+  },
+  {
+   "fieldname": "supplier_gstin",
+   "fieldtype": "Data",
+   "label": "Supplier / Dispatch GSTIN"
+  },
+  {
+   "fieldname": "recipient_gstin",
+   "fieldtype": "Data",
+   "label": "Recipient GSTIN"
+  },
+  {
+   "fieldname": "dispatch_address",
+   "fieldtype": "Link",
+   "label": "Dispatch-From Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "ship_to_address",
+   "fieldtype": "Link",
+   "label": "Ship-To Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "column_break_gst",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "place_of_supply",
+   "fieldtype": "Data",
+   "label": "Place of Supply"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "PIN Code"
+  },
+  {
+   "fieldname": "hsn_summary",
+   "fieldtype": "Small Text",
+   "label": "HSN Summary"
+  },
+  {
+   "fieldname": "section_transport",
+   "fieldtype": "Section Break",
+   "label": "Transportation Details"
+  },
+  {
+   "fieldname": "transporter",
+   "fieldtype": "Link",
+   "label": "Transporter",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "transporter_id",
+   "fieldtype": "Data",
+   "label": "Transporter ID (GSTIN)"
+  },
+  {
+   "fieldname": "transporter_name",
+   "fieldtype": "Data",
+   "label": "Transporter Name"
+  },
+  {
+   "fieldname": "transporter_doc_no",
+   "fieldtype": "Data",
+   "label": "LR / Transporter Doc No."
+  },
+  {
+   "fieldname": "column_break_trans",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transporter_doc_date",
+   "fieldtype": "Date",
+   "label": "Transporter Doc Date"
+  },
+  {
+   "default": "Road",
+   "fieldname": "mode_of_transport",
+   "fieldtype": "Select",
+   "label": "Mode of Transport",
+   "options": "Road\nRail\nAir\nShip",
+   "reqd": 1
+  },
+  {
+   "fieldname": "vehicle_no",
+   "fieldtype": "Data",
+   "label": "Vehicle Number"
+  },
+  {
+   "default": "Regular",
+   "fieldname": "vehicle_type",
+   "fieldtype": "Select",
+   "label": "Vehicle Type",
+   "options": "Regular\nODC"
+  },
+  {
+   "fieldname": "distance_km",
+   "fieldtype": "Int",
+   "label": "Approximate Distance (km)"
+  },
+  {
+   "fieldname": "section_generated",
+   "fieldtype": "Section Break",
+   "label": "Generation, Validity & Audit"
+  },
+  {
+   "fieldname": "generated_on",
+   "fieldtype": "Datetime",
+   "label": "Generated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "valid_upto",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Valid Upto",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancelled_on",
+   "fieldtype": "Datetime",
+   "label": "Cancelled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_gen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "extension_details",
+   "fieldtype": "Small Text",
+   "label": "Extension Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Last Error / Validation Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "api_response",
+   "fieldtype": "Code",
+   "label": "API / Simulation Response",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 14:53:28.766620",
+ "modified_by": "Administrator",
+ "module": "Suryasakti Solar",
+ "name": "Solar E-Way Bill",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ERP Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Management",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Logistics Executive",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Warehouse Staff",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "delivery_note,project,party_name,e_waybill_number,status",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "party_name",
+ "track_changes": 1
+}
