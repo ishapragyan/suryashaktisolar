@@ -173,6 +173,7 @@ class SolarProjectHub {
 						<div class="ss-hub-stat"><div class="ss-kpi-label">${__("Receivable Outstanding")}</div><div class="ss-item-title">${format_currency(p.outstanding_payments, d.currency)}</div></div>
 					</div>
 					${this._table([{ label: __("Sales Invoice"), field: "name" }, { label: __("Date"), field: "posting_date" }, { label: __("Grand Total"), field: "grand_total", currency: true }, { label: __("Outstanding"), field: "outstanding_amount", currency: true }, { label: __("Status"), field: "status" }], d.sales_invoices, "Sales Invoice")}
+					<div class="mt-3">${this._table([{ label: __("Purchase Invoice"), field: "name" }, { label: __("Supplier"), field: "supplier_name" }, { label: __("Date"), field: "posting_date" }, { label: __("Grand Total"), field: "grand_total", currency: true }, { label: __("Outstanding"), field: "outstanding_amount", currency: true }, { label: __("Status"), field: "status" }], d.purchase_invoices, "Purchase Invoice")}</div>
 				`;
 			case "activity":
 				return this._table([{ label: __("Version"), field: "name" }, { label: __("Changed By"), field: "owner" }, { label: __("Timestamp"), field: "creation" }], d.activity, "Version");
