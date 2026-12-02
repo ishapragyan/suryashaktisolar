@@ -7,7 +7,7 @@ frappe.ui.form.on("Issue", {
 			frappe.new_doc("Solar Service Visit", {
 				issue: frm.doc.name,
 				customer: frm.doc.customer || undefined,
-				project: frm.doc.project || undefined,
+				project: frm.doc.solar_project || undefined,
 				installation: frm.doc.solar_installation || undefined,
 				technician: frm.doc.assigned_technician || undefined,
 				visit_date: frm.doc.scheduled_visit || frappe.datetime.get_today(),

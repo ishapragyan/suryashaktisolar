@@ -1,6 +1,6 @@
 frappe.query_reports["Solar Service and Warranty History"] = {
 	filters: [
-		{ fieldname: "project", label: __("Project"), fieldtype: "Link", options: "Project" },
+		{ fieldname: "project", label: __("Solar Project"), fieldtype: "Link", options: "Solar Project" },
 		{ fieldname: "customer", label: __("Customer"), fieldtype: "Link", options: "Customer" },
 		{
 			fieldname: "warranty_status",

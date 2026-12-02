@@ -6,7 +6,7 @@ def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	columns = [
 		{"fieldname": "name", "label": _("Installation"), "fieldtype": "Link", "options": "Solar Installation", "width": 140},
-		{"fieldname": "project", "label": _("Project"), "fieldtype": "Link", "options": "Project", "width": 120},
+		{"fieldname": "project", "label": _("Solar Project"), "fieldtype": "Link", "options": "Solar Project", "width": 140},
 		{"fieldname": "customer", "label": _("Customer"), "fieldtype": "Link", "options": "Customer", "width": 150},
 		{"fieldname": "stage", "label": _("Stage"), "fieldtype": "Data", "width": 175},
 		{"fieldname": "completion_percentage", "label": _("Checklist %"), "fieldtype": "Percent", "width": 100},

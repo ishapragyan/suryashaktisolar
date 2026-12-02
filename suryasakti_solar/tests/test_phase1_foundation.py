@@ -34,13 +34,15 @@ class IntegrationTestPhase1Foundation(IntegrationTestCase):
 		data = get_executive_dashboard(company="Growgix Technologies")
 		self.assertEqual(data["company"], "Growgix Technologies")
 		self.assertGreaterEqual(data["kpis"]["active_projects"], 1)
-		self.assertTrue(frappe.db.exists("Project", "PROJ-0002"))
+		self.assertTrue(frappe.db.exists("Solar Project", {"legacy_erpnext_project": "PROJ-0002"}))
 
 		baseline_projects = data["kpis"]["active_projects"]
+		cust = frappe.db.get_value("Customer", {}, "name")
 		proj = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": "_Test Solar Live KPI Project",
+				"customer": cust,
 				"company": "Growgix Technologies",
 				"status": "Open",
 			}

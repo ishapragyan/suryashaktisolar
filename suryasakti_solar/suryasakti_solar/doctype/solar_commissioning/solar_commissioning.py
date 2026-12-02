@@ -28,5 +28,5 @@ class SolarCommissioning(Document):
 		"""Advance Installation and Project stage when Commissioning is Completed."""
 		if self.status == "Completed":
 			frappe.db.set_value("Solar Installation", self.installation, "stage", "Commissioning")
-			if self.project and frappe.db.has_column("Project", "solar_project_stage"):
-				frappe.db.set_value("Project", self.project, "solar_project_stage", "Commissioning")
+			if self.project and frappe.db.exists("Solar Project", self.project):
+				frappe.db.set_value("Solar Project", self.project, "solar_project_stage", "Commissioning")

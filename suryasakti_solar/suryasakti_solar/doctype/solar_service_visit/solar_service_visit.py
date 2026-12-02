@@ -13,11 +13,11 @@ class SolarServiceVisit(Document):
 			frappe.throw(_("A valid Service Request (Issue) is required."))
 
 		issue_data = frappe.db.get_value(
-			"Issue", self.issue, ["customer", "project", "solar_installation"], as_dict=True
+			"Issue", self.issue, ["customer", "solar_project", "solar_installation"], as_dict=True
 		)
 		if issue_data:
 			self.customer = self.customer or issue_data.customer
-			self.project = self.project or issue_data.project
+			self.project = self.project or issue_data.get("solar_project")
 			self.installation = self.installation or issue_data.get("solar_installation")
 
 		if self.rating is not None and self.rating != 0 and not (1 <= cint(self.rating) <= 5):
@@ -53,7 +53,7 @@ def create_parts_stock_entry(visit_name, item_code, qty, warehouse):
 		frappe.throw(_("Quantity must be greater than 0."))
 
 	company = (
-		frappe.db.get_value("Project", visit.project, "company") if visit.project else None
+		frappe.db.get_value("Solar Project", visit.project, "company") if visit.project else None
 	) or frappe.db.get_value("Warehouse", warehouse, "company")
 
 	se = frappe.get_doc(
@@ -61,7 +61,7 @@ def create_parts_stock_entry(visit_name, item_code, qty, warehouse):
 			"doctype": "Stock Entry",
 			"stock_entry_type": "Material Issue",
 			"company": company,
-			"project": visit.project,
+			"solar_project": visit.project,
 			"posting_date": nowdate(),
 			"items": [{"item_code": item_code, "qty": flt(qty), "s_warehouse": warehouse}],
 		}

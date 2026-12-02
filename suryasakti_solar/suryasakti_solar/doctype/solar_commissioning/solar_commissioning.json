@@ -44,8 +44,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Project",
-   "options": "Project",
+   "label": "Solar Project",
+   "options": "Solar Project",
    "reqd": 1
   },
   {
@@ -137,8 +137,8 @@
    "write": 1
   },
   {
-   "create": 1,
-   "delete": 1,
+   "create": 0,
+   "delete": 0,
    "email": 1,
    "export": 1,
    "print": 1,
@@ -146,7 +146,7 @@
    "report": 1,
    "role": "Management",
    "share": 1,
-   "write": 1
+   "write": 0
   },
   {
    "create": 1,
@@ -173,8 +173,8 @@
    "write": 1
   },
   {
-   "create": 1,
-   "delete": 1,
+   "create": 0,
+   "delete": 0,
    "email": 1,
    "export": 1,
    "print": 1,
@@ -182,7 +182,7 @@
    "report": 1,
    "role": "Installation Technician",
    "share": 1,
-   "write": 1
+   "write": 0
   }
  ],
  "row_format": "Dynamic",

@@ -76,12 +76,24 @@ def get_logistics_dashboard(company=None):
 		dns = frappe.get_list(
 			"Delivery Note",
 			filters=dn_filters,
-			fields=["name", "customer_name", "posting_date", "base_grand_total", "project", "ewaybill"],
+			fields=[
+				"name",
+				"customer_name",
+				"posting_date",
+				"base_grand_total",
+				"solar_project as project",
+				"project as erpnext_project",
+				"ewaybill",
+			],
 			order_by="posting_date desc",
 			limit=25,
 		)
 		linked_dns = {e.delivery_note for e in ewbs if e.delivery_note and e.status not in ("Cancelled", "Failed")}
-		pending_delivery_notes = [d for d in dns if d.name not in linked_dns and not d.ewaybill]
+		pending_delivery_notes = [
+			d
+			for d in dns
+			if d.name not in linked_dns and not d.ewaybill and (d.project or not d.erpnext_project)
+		]
 
 	live_ready, live_reason = has_live_india_compliance_credentials(company)
 	return {

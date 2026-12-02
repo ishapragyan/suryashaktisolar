@@ -1,0 +1,34 @@
+/* Suryasakti Solar Design System Tokens (scoped cleanly to .ss-* components) */
+:root {
+	--ss-bg: #f8fafc;
+	--ss-surface: #ffffff;
+	--ss-surface-muted: #f1f5f9;
+	--ss-border: #e2e8f0;
+	--ss-text: #0f172a;
+	--ss-text-muted: #64748b;
+	--ss-green: #15803d;
+	--ss-green-hover: #166534;
+	--ss-green-soft: #dcfce7;
+	--ss-amber: #d97706;
+	--ss-amber-soft: #fef3c7;
+	--ss-red: #dc2626;
+	--ss-red-soft: #fee2e2;
+	--ss-blue: #2563eb;
+	--ss-blue-soft: #dbeafe;
+	--ss-radius: 10px;
+	--ss-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+
+/* Suryasakti Solar Sidebar Active Highlight */
+body[data-ss-module="Suryasakti Solar"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	background: var(--ss-green-soft, #dcfce7);
+	border-radius: 8px;
+}
+
+body[data-ss-module="Suryasakti Solar"] .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor,
+body[data-ss-module="Suryasakti Solar"] .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-label,
+body[data-ss-module="Suryasakti Solar"] .body-sidebar .standard-sidebar-item.active-sidebar svg {
+	color: var(--ss-green, #15803d);
+	font-weight: 600;
+}

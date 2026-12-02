@@ -57,7 +57,7 @@
    "is_query_report": 0,
    "label": "Projects",
    "link_count": 0,
-   "link_to": "Project",
+   "link_to": "Solar Project",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -173,9 +173,9 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Project Summary Report",
+   "label": "Solar Project Profitability",
    "link_count": 0,
-   "link_to": "Project Summary",
+   "link_to": "Solar Project Profitability",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -227,7 +227,7 @@
    "color": "Orange",
    "doc_view": "",
    "label": "Projects",
-   "link_to": "Project",
+   "link_to": "Solar Project",
    "type": "DocType"
   }
  ],

@@ -22,12 +22,12 @@ class SolarInstallation(Document):
 	"""Tracks physical solar installation stages, team, and checklist completion."""
 
 	def validate(self):
-		"""Seed default checklist if empty, compute completion %, enforce QC gate, and sync Project."""
-		if not self.project or not frappe.db.exists("Project", self.project):
-			frappe.throw(_("A valid Project is required."))
+		"""Seed default checklist if empty, compute completion %, enforce QC gate, and sync Solar Project."""
+		if not self.project or not frappe.db.exists("Solar Project", self.project):
+			frappe.throw(_("A valid Solar Project is required."))
 
 		if not self.customer:
-			self.customer = frappe.db.get_value("Project", self.project, "customer")
+			self.customer = frappe.db.get_value("Solar Project", self.project, "customer")
 
 		if self.is_new() and not (self.checklist or []):
 			for title in DEFAULT_INSTALLATION_CHECKLIST:
@@ -47,8 +47,8 @@ class SolarInstallation(Document):
 		self.completion_percentage = round((completed / len(rows)) * 100.0, 2)
 
 	def on_update(self):
-		"""Reflect installation stage onto Project solar_project_stage cleanly."""
-		if not self.project or not frappe.db.has_column("Project", "solar_project_stage"):
+		"""Reflect installation stage onto Solar Project cleanly."""
+		if not self.project or not frappe.db.exists("Solar Project", self.project):
 			return
 		stage_map = {
 			"Quality inspection": "Quality Inspection",
@@ -56,7 +56,7 @@ class SolarInstallation(Document):
 			"Customer handover": "Completed",
 		}
 		target = stage_map.get(self.stage, "Installation In Progress")
-		frappe.db.set_value("Project", self.project, "solar_project_stage", target)
+		frappe.db.set_value("Solar Project", self.project, "solar_project_stage", target)
 
 
 def ensure_installation_passed_qc(installation_name):

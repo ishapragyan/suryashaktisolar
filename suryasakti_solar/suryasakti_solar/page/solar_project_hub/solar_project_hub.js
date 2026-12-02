@@ -18,27 +18,36 @@ class SolarProjectHub {
 		this.$root = $('<div class="ss-hub"></div>').appendTo(this.page.main);
 		this.project_field = this.page.add_field({
 			fieldname: "project",
-			label: __("Project"),
+			label: __("Solar Project"),
 			fieldtype: "Link",
-			options: "Project",
-			default: "PROJ-0002",
+			options: "Solar Project",
 			change: () => this.refresh(),
 		});
-		this.page.set_secondary_action(__("Open Project Form"), () => {
+		this.page.set_secondary_action(__("Open Solar Project Form"), () => {
 			const project = this.project_field.get_value();
 			if (project) {
-				frappe.set_route("Form", "Project", project);
+				frappe.set_route("Form", "Solar Project", project);
 			}
 		});
 	}
 
 	async apply_route_options() {
-		if (!frappe.route_options || !frappe.route_options.project) {
+		if (frappe.route_options && frappe.route_options.project) {
+			const project = frappe.route_options.project;
+			frappe.route_options = null;
+			await this.project_field.set_value(project);
 			return;
 		}
-		const project = frappe.route_options.project;
-		frappe.route_options = null;
-		await this.project_field.set_value(project);
+		if (!this.project_field.get_value()) {
+			const r = await frappe.db.get_list("Solar Project", {
+				fields: ["name"],
+				order_by: "modified desc",
+				limit: 1,
+			});
+			if (r && r.length) {
+				await this.project_field.set_value(r[0].name);
+			}
+		}
 	}
 
 	refresh() {
@@ -150,6 +159,8 @@ class SolarProjectHub {
 				return `
 					${this._table([{ label: __("Solar Installation"), field: "name" }, { label: __("Stage"), field: "stage" }, { label: __("Progress %"), field: "completion_percentage" }, { label: __("Start Date"), field: "installation_date" }], d.installations, "Solar Installation")}
 					<div class="mt-3">${this._table([{ label: __("QC Inspection"), field: "name" }, { label: __("Installation"), field: "installation" }, { label: __("Date"), field: "inspection_date" }, { label: __("Result"), field: "inspection_result" }], d.inspections, "Installation Inspection")}</div>
+					<div class="mt-3">${this._table([{ label: __("Commissioning"), field: "name" }, { label: __("Installation"), field: "installation" }, { label: __("Date"), field: "commissioning_date" }, { label: __("Grid Sync"), field: "grid_sync_status" }, { label: __("Status"), field: "status" }], d.commissionings, "Solar Commissioning")}</div>
+					<div class="mt-3">${this._table([{ label: __("Customer Handover"), field: "name" }, { label: __("Installation"), field: "installation" }, { label: __("Date"), field: "handover_date" }, { label: __("Signed Off"), field: "customer_signoff" }, { label: __("Status"), field: "status" }], d.handovers, "Solar Handover")}</div>
 					<div class="mt-3">${this._table([{ label: __("Task"), field: "name" }, { label: __("Subject"), field: "subject" }, { label: __("Status"), field: "status" }, { label: __("Progress %"), field: "progress" }, { label: __("Due Date"), field: "exp_end_date" }], d.tasks, "Task")}</div>
 				`;
 			case "logistics":

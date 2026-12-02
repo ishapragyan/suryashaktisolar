@@ -68,8 +68,8 @@ def validate_solar_sales_order(doc, method=None):
 	for field in ("solar_site_survey", "system_capacity_kw", "installation_charges", "warranty_terms"):
 		if not doc.get(field) and q_data.get(field):
 			doc.set(field, q_data.get(field))
-	if not doc.get("project") and q_data.get("solar_project"):
-		doc.project = q_data.solar_project
+	if not doc.get("solar_project") and q_data.get("solar_project"):
+		doc.solar_project = q_data.solar_project
 
 
 def on_submit_solar_sales_order(doc, method=None):
@@ -81,50 +81,35 @@ def on_submit_solar_sales_order(doc, method=None):
 		frappe.db.set_value("Lead", lead_name, "solar_stage", "Converted")
 
 
-def get_project_dashboard_data(data):
-	"""Append Solar Engineering & Operations DocTypes to Project Connections."""
-	transactions = data.setdefault("transactions", [])
-	transactions.append(
-		{
-			"label": _("Solar Engineering"),
-			"items": [
-				"Solar Site Survey",
-				"Solar Material Requirement",
-				"Solar Installation",
-				"Installation Inspection",
-				"Solar Commissioning",
-				"Solar Handover",
-				"Solar E-Way Bill",
-				"Solar Service Visit",
-			],
-		}
-	)
-	return data
-
-
 @frappe.whitelist()
 def create_or_link_solar_project(sales_order_name):
 	"""Idempotently create or link a Solar Project from a confirmed Sales Order."""
 	so = frappe.get_doc("Sales Order", sales_order_name)
 	so.check_permission("read")
-	frappe.has_permission("Project", "create", throw=True)
+	frappe.has_permission("Solar Project", "create", throw=True)
 
 	if so.docstatus != 1:
-		frappe.throw(_("Please submit Sales Order {0} before creating a Project.").format(so.name))
+		frappe.throw(_("Please submit Sales Order {0} before creating a Solar Project.").format(so.name))
 
-	if so.project and frappe.db.exists("Project", so.project):
-		return {"project": so.project, "created": False}
+	existing_linked = so.get("solar_project")
+	if existing_linked and frappe.db.exists("Solar Project", existing_linked):
+		return {"project": existing_linked, "created": False}
 
-	existing_project = frappe.db.get_value("Project", {"sales_order": so.name}, "name")
+	existing_project = frappe.db.get_value("Solar Project", {"sales_order": so.name}, "name")
 	if existing_project:
-		frappe.db.set_value("Sales Order", so.name, "project", existing_project)
+		frappe.db.set_value("Sales Order", so.name, "solar_project", existing_project)
 		return {"project": existing_project, "created": False}
 
 	quotation_name = next((item.prevdoc_docname for item in (so.items or []) if item.prevdoc_docname), None)
 	project_title = f"{so.customer_name} - {so.name}"
+	project_location = ""
+	addr_name = so.get("shipping_address_name") or so.get("customer_address")
+	if addr_name:
+		project_location = frappe.db.get_value("Address", addr_name, "city") or ""
+
 	project = frappe.get_doc(
 		{
-			"doctype": "Project",
+			"doctype": "Solar Project",
 			"project_name": project_title,
 			"company": so.company,
 			"customer": so.customer,
@@ -132,7 +117,8 @@ def create_or_link_solar_project(sales_order_name):
 			"quotation": quotation_name,
 			"solar_site_survey": so.get("solar_site_survey"),
 			"system_capacity_kw": so.get("system_capacity_kw"),
-			"site_address": so.get("shipping_address_name") or so.get("customer_address"),
+			"site_address": addr_name,
+			"project_location": project_location,
 			"solar_project_stage": "Approved",
 			"status": "Open",
 			"expected_start_date": so.transaction_date,
@@ -141,7 +127,7 @@ def create_or_link_solar_project(sales_order_name):
 		}
 	).insert()
 
-	frappe.db.set_value("Sales Order", so.name, "project", project.name)
+	frappe.db.set_value("Sales Order", so.name, "solar_project", project.name)
 	if so.get("solar_site_survey") and not frappe.db.get_value("Solar Site Survey", so.solar_site_survey, "project"):
 		frappe.db.set_value("Solar Site Survey", so.solar_site_survey, "project", project.name)
 

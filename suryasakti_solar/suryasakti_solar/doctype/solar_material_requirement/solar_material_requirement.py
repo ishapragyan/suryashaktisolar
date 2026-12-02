@@ -8,12 +8,12 @@ class SolarMaterialRequirement(Document):
 	"""Project-linked Solar Material Requirement tracking live stock, POs, issues, and shortages."""
 
 	def validate(self):
-		"""Validate project linkage, item uniqueness, positive quantities, and recalculate stock."""
-		if not self.project or not frappe.db.exists("Project", self.project):
-			frappe.throw(_("A valid Project is required."))
+		"""Validate solar project linkage, item uniqueness, positive quantities, and recalculate stock."""
+		if not self.project or not frappe.db.exists("Solar Project", self.project):
+			frappe.throw(_("A valid Solar Project is required."))
 
 		if not self.company:
-			self.company = frappe.db.get_value("Project", self.project, "company")
+			self.company = frappe.db.get_value("Solar Project", self.project, "company")
 
 		seen_items = set()
 		for row in self.items or []:
@@ -118,11 +118,11 @@ class SolarMaterialRequirement(Document):
 			INNER JOIN `tabPurchase Order` po ON po.name = poi.parent
 			WHERE po.docstatus = 1
 			  AND po.status NOT IN ('Closed', 'Completed', 'Cancelled')
-			  AND poi.project = %s
+			  AND (po.solar_project = %s OR poi.solar_project = %s)
 			  AND poi.item_code IN %s
 			GROUP BY poi.item_code
 			""",
-			(self.project, tuple(item_codes)),
+			(self.project, self.project, tuple(item_codes)),
 			as_dict=True,
 		)
 		return {r.item_code: flt(r.pending_qty) for r in rows}
@@ -135,7 +135,7 @@ class SolarMaterialRequirement(Document):
 			INNER JOIN `tabStock Entry` se ON se.name = sed.parent
 			WHERE se.docstatus = 1
 			  AND se.purpose IN ('Material Issue', 'Material Transfer')
-			  AND se.project = %s
+			  AND se.solar_project = %s
 			  AND sed.item_code IN %s
 			GROUP BY sed.item_code
 			""",
@@ -203,6 +203,7 @@ def make_material_request(mrp_name):
 			"doctype": "Material Request",
 			"material_request_type": "Purchase",
 			"company": doc.company,
+			"solar_project": doc.project,
 			"transaction_date": nowdate(),
 			"schedule_date": doc.required_by_date or nowdate(),
 			"items": [
@@ -210,7 +211,7 @@ def make_material_request(mrp_name):
 					"item_code": r.item_code,
 					"qty": flt(r.shortage_qty),
 					"warehouse": target_wh,
-					"project": doc.project,
+					"solar_project": doc.project,
 					"schedule_date": doc.required_by_date or nowdate(),
 				}
 				for r in shortage_rows
@@ -243,6 +244,7 @@ def make_purchase_order(mrp_name, supplier):
 			"doctype": "Purchase Order",
 			"supplier": supplier,
 			"company": doc.company,
+			"solar_project": doc.project,
 			"transaction_date": nowdate(),
 			"schedule_date": doc.required_by_date or nowdate(),
 			"items": [
@@ -250,7 +252,7 @@ def make_purchase_order(mrp_name, supplier):
 					"item_code": r.item_code,
 					"qty": flt(r.shortage_qty),
 					"warehouse": target_wh,
-					"project": doc.project,
+					"solar_project": doc.project,
 					"schedule_date": doc.required_by_date or nowdate(),
 				}
 				for r in shortage_rows
@@ -284,7 +286,7 @@ def make_material_issue(mrp_name):
 			"doctype": "Stock Entry",
 			"stock_entry_type": "Material Issue",
 			"company": doc.company,
-			"project": doc.project,
+			"solar_project": doc.project,
 			"posting_date": nowdate(),
 			"items": [
 				{

@@ -141,9 +141,10 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 	def test_seed_demo_data_idempotent_and_populates_modules(self):
 		res1 = seed_demo_data()
 		self.assertEqual(res1["status"], "ok")
-		self.assertEqual(res1["project"], "PROJ-0002")
+		self.assertTrue(frappe.db.exists("Solar Project", res1["project"]))
 
-		apex_project = frappe.db.get_value("Project", {"project_name": "DEMO - Apex Cold Storage 25kW"}, "name")
+		vikram_sp = res1["project"]
+		apex_project = frappe.db.get_value("Solar Project", {"project_name": "DEMO - Apex Cold Storage 25kW"}, "name")
 		self.assertTrue(apex_project)
 
 		all_doctypes = [
@@ -160,11 +161,17 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 			"Solar Service Visit",
 		]
 		counts_after_first = {dt: frappe.db.count(dt) for dt in all_doctypes}
-		for dt in ("Solar Site Survey", "Sales Order", "Solar Material Requirement", "Solar E-Way Bill", "Solar Installation", "Issue"):
+		for dt in ("Solar Site Survey", "Solar Material Requirement", "Solar E-Way Bill", "Solar Installation"):
 			self.assertGreaterEqual(
-				frappe.db.count(dt, {"project": "PROJ-0002"}),
+				frappe.db.count(dt, {"project": vikram_sp}),
 				1,
-				f"Expected at least 1 {dt} for PROJ-0002",
+				f"Expected at least 1 {dt} for {vikram_sp}",
+			)
+		for dt in ("Sales Order", "Issue"):
+			self.assertGreaterEqual(
+				frappe.db.count(dt, {"solar_project": vikram_sp}),
+				1,
+				f"Expected at least 1 {dt} for {vikram_sp}",
 			)
 		for dt in ("Installation Inspection", "Solar Commissioning", "Solar Handover"):
 			self.assertGreaterEqual(
@@ -191,8 +198,8 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 		self.assertGreaterEqual(dash["kpis"]["active_projects"], 1)
 		self.assertGreater(dash["kpis"]["revenue_total"] or 0, 0)
 
-		hub = get_project_hub_data("PROJ-0002")
-		self.assertEqual(hub["project"]["name"], "PROJ-0002")
+		hub = get_project_hub_data(vikram_sp)
+		self.assertEqual(hub["project"]["name"], vikram_sp)
 		self.assertGreater(hub["project"]["invoiced_total"], 0)
 		self.assertGreater(hub["project"]["expense_total"], 0)
 		self.assertGreaterEqual(len(hub["sales_orders"]), 1)
@@ -202,7 +209,7 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 		logistics = get_logistics_dashboard("Growgix Technologies")
 		self.assertGreaterEqual(len(logistics["eway_bills"]), 1)
 
-		docs = get_documents_and_photos("PROJ-0002")
+		docs = get_documents_and_photos(vikram_sp)
 		self.assertIn("photos", docs)
 		self.assertIn("documents", docs)
 

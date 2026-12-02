@@ -30,7 +30,7 @@ class IntegrationTestPhase5OperationsService(IntegrationTestCase):
 		).insert()
 		project = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": f"_Test Ops Project {suffix}",
 				"company": company,
 				"customer": customer.name,
@@ -153,7 +153,7 @@ class IntegrationTestPhase5OperationsService(IntegrationTestCase):
 				"doctype": "Issue",
 				"subject": "Inverter MC4 Loose Connection",
 				"customer": customer.name,
-				"project": project.name,
+				"solar_project": project.name,
 				"solar_installation": inst.name,
 				"complaint_category": "Wiring issue",
 				"assigned_technician": employee,

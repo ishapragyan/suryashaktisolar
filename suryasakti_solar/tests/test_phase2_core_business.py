@@ -147,13 +147,16 @@ class IntegrationTestPhase2CoreBusiness(IntegrationTestCase):
 		self.assertTrue(res1["created"])
 		self.assertFalse(res2["created"])
 		self.assertEqual(res1["project"], res2["project"])
+		self.assertTrue(frappe.db.exists("Solar Project", res1["project"]))
 
 		hub = get_project_hub_data(res1["project"])
 		self.assertEqual(hub["project"]["system_capacity_kw"], 6.0)
 		self.assertEqual(len(hub["sales_orders"]), 1)
 		self.assertEqual(len(hub["surveys"]), 1)
 
-	def test_existing_proj_0002_hub_loads(self):
-		hub = get_project_hub_data("PROJ-0002")
-		self.assertEqual(hub["project"]["name"], "PROJ-0002")
+	def test_existing_migrated_solar_project_hub_loads(self):
+		sp_name = frappe.db.get_value("Solar Project", {"legacy_erpnext_project": "PROJ-0002"}, "name")
+		self.assertTrue(sp_name)
+		hub = get_project_hub_data(sp_name)
+		self.assertEqual(hub["project"]["name"], sp_name)
 		self.assertEqual(hub["project"]["project_name"], "Suryasakti solar")

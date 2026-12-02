@@ -43,7 +43,7 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 
 		project = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": "_Test Fin Solar Project",
 				"company": company,
 				"customer": customer.name,
@@ -57,20 +57,21 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 				"doctype": "Purchase Order",
 				"supplier": supplier,
 				"company": company,
+				"solar_project": project.name,
 				"transaction_date": nowdate(),
 				"schedule_date": add_days(nowdate(), 5),
-				"items": [{"item_code": item.name, "qty": 10, "rate": 12000, "warehouse": wh, "project": project.name}],
+				"items": [{"item_code": item.name, "qty": 10, "rate": 12000, "warehouse": wh, "solar_project": project.name}],
 			}
 		).insert()
 		po.submit()
 
 		pr = make_purchase_receipt(po.name)
-		pr.project = project.name
+		pr.solar_project = project.name
 		pr.insert()
 		pr.submit()
 
 		pi = make_purchase_invoice(po.name)
-		pi.project = project.name
+		pi.solar_project = project.name
 		pi.insert()
 		pi.submit()
 
@@ -88,7 +89,7 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 				"doctype": "Sales Order",
 				"customer": customer.name,
 				"company": company,
-				"project": project.name,
+				"solar_project": project.name,
 				"transaction_date": nowdate(),
 				"delivery_date": add_days(nowdate(), 7),
 				"items": [{"item_code": item.name, "qty": 10, "rate": 18000, "warehouse": wh}],
@@ -97,12 +98,12 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 		so.submit()
 
 		dn = make_delivery_note(so.name)
-		dn.project = project.name
+		dn.solar_project = project.name
 		dn.insert()
 		dn.submit()
 
 		si = make_sales_invoice(so.name)
-		si.project = project.name
+		si.solar_project = project.name
 		si.insert()
 		si.submit()
 
@@ -128,7 +129,7 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 		row = project_rows[0]
 		self.assertEqual(row["invoiced_revenue"], 180000.0)
 		self.assertEqual(row["billed_purchases"], 120000.0)
-		self.assertEqual(row["material_cost"], 120000.0)
+		self.assertEqual(row["purchase_cost"], 120000.0)
 		self.assertEqual(row["gross_margin"], 60000.0)
 
 	def test_all_six_script_reports_execute_cleanly(self):

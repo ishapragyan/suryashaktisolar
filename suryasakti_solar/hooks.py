@@ -34,8 +34,8 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/suryasakti_solar/css/suryasakti_solar.css"
-# app_include_js = "/assets/suryasakti_solar/js/suryasakti_solar.js"
+app_include_css = "suryasakti_solar.bundle.css"
+app_include_js = "suryasakti_solar.bundle.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/suryasakti_solar/css/suryasakti_solar.css"
@@ -56,7 +56,6 @@ doctype_js = {
 	"Lead": "public/js/lead.js",
 	"Quotation": "public/js/quotation.js",
 	"Sales Order": "public/js/sales_order.js",
-	"Project": "public/js/project.js",
 	"Delivery Note": "public/js/delivery_note.js",
 	"Issue": "public/js/issue.js",
 }
@@ -231,7 +230,6 @@ doc_events = {
 # along with any modifications made in other Frappe apps
 override_doctype_dashboards = {
 	"Lead": "suryasakti_solar.custom.lead.get_lead_dashboard_data",
-	"Project": "suryasakti_solar.custom.sales.get_project_dashboard_data",
 	"Issue": "suryasakti_solar.custom.issue.get_issue_dashboard_data",
 }
 

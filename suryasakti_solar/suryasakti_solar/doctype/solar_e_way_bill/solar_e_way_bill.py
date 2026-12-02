@@ -44,7 +44,7 @@ class SolarEWayBill(Document):
 		if self.delivery_note and frappe.db.exists("Delivery Note", self.delivery_note):
 			dn = frappe.get_doc("Delivery Note", self.delivery_note)
 			self.company = self.company or dn.company
-			self.project = self.project or dn.project
+			self.project = self.project or dn.get("solar_project")
 			self.party_type = "Customer"
 			self.party = dn.customer
 			self.party_name = dn.customer_name
@@ -70,7 +70,7 @@ class SolarEWayBill(Document):
 		elif self.sales_invoice and frappe.db.exists("Sales Invoice", self.sales_invoice):
 			si = frappe.get_doc("Sales Invoice", self.sales_invoice)
 			self.company = self.company or si.company
-			self.project = self.project or si.project
+			self.project = self.project or si.get("solar_project")
 			self.party_type = "Customer"
 			self.party = si.customer
 			self.party_name = si.customer_name
@@ -154,7 +154,7 @@ def make_solar_eway_bill_from_delivery_note(delivery_note_name):
 			"doctype": "Solar E-Way Bill",
 			"delivery_note": dn.name,
 			"company": dn.company,
-			"project": dn.project,
+			"project": dn.get("solar_project"),
 			"party_type": "Customer",
 			"party": dn.customer,
 			"demo_mode": 0 if live_ready else 1,

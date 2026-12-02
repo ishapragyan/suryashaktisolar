@@ -2,6 +2,7 @@ class SuryasaktiExecutiveShell {
 	constructor(page) {
 		this.page = page;
 		this.$root = $('<div class="ss-shell"></div>').appendTo(this.page.main);
+		this._chart_instances = [];
 		this._setup_page_actions();
 		this._setup_company_filter();
 	}
@@ -34,9 +35,28 @@ class SuryasaktiExecutiveShell {
 		});
 	}
 
+	_destroy_charts() {
+		(this._chart_instances || []).forEach((chart) => {
+			try {
+				if (chart && typeof chart.unbind_window_event === "function") {
+					chart.unbind_window_event();
+				}
+				if (chart && chart.resize_observer && typeof chart.resize_observer.disconnect === "function") {
+					chart.resize_observer.disconnect();
+				}
+				if (chart && typeof chart.destroy === "function") {
+					chart.destroy();
+				}
+			} catch (e) {
+				// Ignore teardown errors for detached chart nodes
+			}
+		});
+		this._chart_instances = [];
+	}
+
 	render(data) {
+		this._destroy_charts();
 		this.data = data;
-		const navHtml = this._render_navigation(data.navigation || []);
 		const mainHtml = `
 			<div class="ss-main">
 				${this._render_topbar(data)}
@@ -45,49 +65,9 @@ class SuryasaktiExecutiveShell {
 				${this._render_operations_row(data)}
 			</div>
 		`;
-		this.$root.html(`${navHtml}${mainHtml}`);
+		this.$root.html(mainHtml);
 		this._render_charts(data.charts || {}, data.kpis || {});
 		this._bind_events();
-	}
-
-	_render_navigation(sections) {
-		const groupsHtml = sections
-			.map((sec, idx) => {
-				const isOverview = sec.key === "overview";
-				const hasSub = (sec.items || []).length > 1;
-				const subHtml = (sec.items || [])
-					.map((item, subIdx) => {
-						return `<a href="#" class="ss-nav-sublink" data-nav-sec="${idx}" data-nav-sub="${subIdx}">${frappe.utils.escape_html(__(item.label))}</a>`;
-					})
-					.join("");
-
-				return `
-					<div class="ss-nav-group ${isOverview ? "is-active is-open" : ""}" data-sec-idx="${idx}">
-						<button type="button" class="ss-nav-trigger" data-nav-sec="${idx}" data-has-sub="${hasSub ? 1 : 0}">
-							<span class="ss-nav-trigger-left">
-								${frappe.utils.icon(sec.icon || "circle", "sm")}
-								<span>${frappe.utils.escape_html(__(sec.label))}</span>
-							</span>
-							${hasSub ? frappe.utils.icon("chevron-right", "xs") : ""}
-						</button>
-						${hasSub ? `<div class="ss-nav-subitems">${subHtml}</div>` : ""}
-					</div>
-				`;
-			})
-			.join("");
-
-		return `
-			<aside class="ss-nav-panel" aria-label="${__("Suryasakti Solar Navigation")}">
-				<div class="ss-brand-row">
-					<img class="ss-brand-logo" src="/assets/suryasakti_solar/images/suryasakti-logo.svg" alt="Suryasakti Solar" />
-					<div>
-						<div class="ss-brand-title">${__("Suryasakti Solar")}</div>
-						<div class="ss-brand-sub">${__("Integrated Solar ERP")}</div>
-					</div>
-				</div>
-				<nav class="ss-nav-list">${groupsHtml}</nav>
-			</aside>
-		`;
 	}
 
 	_render_topbar(data) {
@@ -115,7 +95,7 @@ class SuryasaktiExecutiveShell {
 							<li><a class="dropdown-item ss-qc" data-doctype="Lead" href="#">${__("New Lead")}</a></li>
 							<li><a class="dropdown-item ss-qc" data-doctype="Quotation" href="#">${__("New Quotation")}</a></li>
 							<li><a class="dropdown-item ss-qc" data-doctype="Sales Order" href="#">${__("New Sales Order")}</a></li>
-							<li><a class="dropdown-item ss-qc" data-doctype="Project" href="#">${__("New Project")}</a></li>
+							<li><a class="dropdown-item ss-qc" data-doctype="Solar Project" href="#">${__("New Solar Project")}</a></li>
 							<li><a class="dropdown-item ss-qc" data-doctype="Material Request" href="#">${__("New Material Request")}</a></li>
 							<li><a class="dropdown-item ss-qc" data-doctype="Delivery Note" href="#">${__("New Delivery Note")}</a></li>
 							<li><a class="dropdown-item ss-qc" data-doctype="Issue" href="#">${__("New Service Request")}</a></li>
@@ -135,14 +115,14 @@ class SuryasaktiExecutiveShell {
 			{ label: __("Total Active Leads"), value: fmtCount(kpis.active_leads), sub: __("Open pipeline leads"), route: ["List", "Lead"] },
 			{ label: __("New Enquiries"), value: fmtCount(kpis.new_enquiries), sub: __("Fresh incoming enquiries"), route: ["List", "Lead", { status: "Lead" }] },
 			{ label: __("Confirmed Sales"), value: fmtCount(kpis.confirmed_sales_count), sub: fmtMoney(kpis.confirmed_sales_value), route: ["List", "Sales Order", { docstatus: 1 }] },
-			{ label: __("Active Projects"), value: fmtCount(kpis.active_projects), sub: __("Open solar projects"), route: ["List", "Project", { status: "Open" }] },
-			{ label: __("Projects Under Installation"), value: fmtCount(kpis.projects_under_installation), sub: __("With active tasks"), route: ["List", "Project", { status: "Open" }] },
-			{ label: __("Pending Installations"), value: fmtCount(kpis.pending_installations), sub: __("Open installation tasks"), route: ["List", "Task"] },
+			{ label: __("Active Projects"), value: fmtCount(kpis.active_projects), sub: __("Open solar projects"), route: ["List", "Solar Project", { status: "Open" }] },
+			{ label: __("Projects Under Installation"), value: fmtCount(kpis.projects_under_installation), sub: __("With active tasks"), route: ["List", "Solar Project", { status: "Open" }] },
+			{ label: __("Pending Installations"), value: fmtCount(kpis.pending_installations), sub: __("Active installations & tasks"), route: ["List", "Solar Installation"] },
 			{ label: __("Inventory Valuation"), value: fmtMoney(kpis.inventory_valuation), sub: __("Warehouse stock value"), route: ["query-report", "Stock Balance"] },
 			{ label: __("Low-Stock Materials"), value: fmtCount(kpis.low_stock_materials), sub: __("At or below reorder"), route: ["query-report", "Stock Balance"] },
 			{ label: __("Pending Purchase Orders"), value: fmtCount(kpis.pending_purchase_orders), sub: __("Awaiting receipt/billing"), route: ["List", "Purchase Order", { docstatus: 1 }] },
 			{ label: __("Pending Deliveries"), value: fmtCount(kpis.pending_deliveries), sub: __("Orders pending dispatch"), route: ["List", "Sales Order", { docstatus: 1 }] },
-			{ label: __("E-Way Bills Attention"), value: fmtCount(kpis.ewaybills_attention), sub: __("Expiring or pending EWB"), route: ["List", "e-Waybill Log"] },
+			{ label: __("E-Way Bills Attention"), value: fmtCount(kpis.ewaybills_attention), sub: __("Pending, expiring, or unbilled"), route: ["solar-logistics"] },
 			{ label: __("Service Requests"), value: fmtCount(kpis.service_requests), sub: __("Open support issues"), route: ["List", "Issue"] },
 			{ label: __("Revenue & Outstanding"), value: fmtMoney(kpis.revenue_total), sub: `${__("Outstanding")}: ${fmtMoney(kpis.outstanding_payments)}`, route: ["List", "Sales Invoice", { docstatus: 1 }] },
 		];
@@ -166,7 +146,7 @@ class SuryasaktiExecutiveShell {
 	_render_chart_containers() {
 		const defs = [
 			{ id: "ss-chart-sales", title: __("Monthly Sales"), route: ["query-report", "Sales Analytics"] },
-			{ id: "ss-chart-projects", title: __("Project Status"), route: ["List", "Project"] },
+			{ id: "ss-chart-projects", title: __("Project Status"), route: ["List", "Solar Project"] },
 			{ id: "ss-chart-leads", title: __("Lead Conversion"), route: ["List", "Lead"] },
 			{ id: "ss-chart-tasks", title: __("Installation & Task Progress"), route: ["List", "Task"] },
 		];
@@ -199,7 +179,10 @@ class SuryasaktiExecutiveShell {
 				$(el).html(`<div class="ss-empty">${__("No records available yet for this chart.")}</div>`);
 				return;
 			}
-			new frappe.Chart(el, {
+			if (!el.isConnected) {
+				return;
+			}
+			const chart = new frappe.Chart(el, {
 				type,
 				height: 220,
 				colors: ["#15803d", "#16a34a", "#0284c7", "#d97706", "#dc2626"],
@@ -209,6 +192,7 @@ class SuryasaktiExecutiveShell {
 				},
 				tooltipOptions: isCurrency ? { formatTooltipY: (d) => format_currency(d, ccy) } : {},
 			});
+			this._chart_instances.push(chart);
 		};
 
 		mountChart("ss-chart-sales", charts.monthly_sales || {}, "bar", true);
@@ -301,33 +285,6 @@ class SuryasaktiExecutiveShell {
 	}
 
 	_bind_events() {
-		const sections = this.data.navigation || [];
-
-		this.$root.find(".ss-nav-trigger").on("click", (e) => {
-			const $btn = $(e.currentTarget);
-			const idx = cint($btn.attr("data-nav-sec"));
-			const hasSub = cint($btn.attr("data-has-sub")) === 1;
-			const $group = $btn.closest(".ss-nav-group");
-			if (hasSub) {
-				$group.toggleClass("is-open");
-				return;
-			}
-			const sec = sections[idx];
-			if (sec) {
-				this._navigate(sec.route);
-			}
-		});
-
-		this.$root.find(".ss-nav-sublink").on("click", (e) => {
-			e.preventDefault();
-			const $el = $(e.currentTarget);
-			const sec = sections[cint($el.attr("data-nav-sec"))];
-			const item = sec && sec.items[cint($el.attr("data-nav-sub"))];
-			if (item) {
-				this._navigate(item.route);
-			}
-		});
-
 		this.$root.find(".ss-search-btn").on("click", () => {
 			$("#navbar-search").focus();
 		});

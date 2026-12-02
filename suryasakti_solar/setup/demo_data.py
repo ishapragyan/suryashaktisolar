@@ -235,14 +235,37 @@ def seed_demo_data():
 		},
 	)
 
-	# 6. Connect PROJ-0002 (Suryasakti solar) to complete mid-flight demo lifecycle
+	# 6. Create & connect first Solar Project to complete mid-flight demo lifecycle
+	existing_p1_name = frappe.db.get_value(
+		"Solar Project", {"legacy_erpnext_project": "PROJ-0002"}, "name"
+	) or frappe.db.get_value("Solar Project", {"project_name": "DEMO - Vikramaditya Textiles 50kW"}, "name")
+	if existing_p1_name:
+		solar_p1 = frappe.get_doc("Solar Project", existing_p1_name)
+	else:
+		solar_p1 = frappe.get_doc(
+			{
+				"doctype": "Solar Project",
+				"project_name": "DEMO - Vikramaditya Textiles 50kW",
+				"company": company,
+				"customer": cust1.name,
+				"system_capacity_kw": 50.0,
+				"project_manager": emp_1,
+				"site_address": addr1.name,
+				"project_location": "Pune",
+				"solar_project_stage": "Installation In Progress",
+				"status": "Open",
+				"expected_start_date": add_days(nowdate(), -10),
+				"expected_end_date": add_days(nowdate(), 15),
+			}
+		).insert()
+
 	survey_p2, _created = _get_or_create(
 		"Solar Site Survey",
-		{"project": "PROJ-0002", "customer": cust1.name},
+		{"project": solar_p1.name, "customer": cust1.name},
 		{
 			"lead": lead_docs["DEMO - Vikramaditya Textiles Pvt Ltd"].name,
 			"customer": cust1.name,
-			"project": "PROJ-0002",
+			"project": solar_p1.name,
 			"site_address": addr1.name,
 			"site_location": "Pune MIDC (Demo Site)",
 			"survey_date": add_days(nowdate(), -15),
@@ -258,7 +281,7 @@ def seed_demo_data():
 		},
 	)
 
-	if not frappe.db.exists("Sales Order", {"project": "PROJ-0002", "docstatus": 1}):
+	if not frappe.db.exists("Sales Order", {"solar_project": solar_p1.name, "docstatus": 1}):
 		q_dict = make_quotation_from_survey(survey_p2.name)
 		q = frappe.get_doc(q_dict)
 		q.company = company
@@ -280,7 +303,7 @@ def seed_demo_data():
 				"doctype": "Sales Order",
 				"customer": cust1.name,
 				"company": company,
-				"project": "PROJ-0002",
+				"solar_project": solar_p1.name,
 				"transaction_date": add_days(nowdate(), -10),
 				"delivery_date": add_days(nowdate(), 5),
 				"shipping_address_name": addr1.name,
@@ -293,8 +316,8 @@ def seed_demo_data():
 		so.submit()
 
 		frappe.db.set_value(
-			"Project",
-			"PROJ-0002",
+			"Solar Project",
+			solar_p1.name,
 			{
 				"customer": cust1.name,
 				"sales_order": so.name,
@@ -310,11 +333,11 @@ def seed_demo_data():
 			},
 		)
 
-		# Material Planning for PROJ-0002 (includes an item with shortage + open PO!)
+		# Material Planning for first Solar Project (includes an item with shortage + open PO!)
 		mrp = frappe.get_doc(
 			{
 				"doctype": "Solar Material Requirement",
-				"project": "PROJ-0002",
+				"project": solar_p1.name,
 				"sales_order": so.name,
 				"warehouse": wh,
 				"required_by_date": add_days(nowdate(), 2),
@@ -332,9 +355,10 @@ def seed_demo_data():
 				"doctype": "Purchase Order",
 				"supplier": sup1.name,
 				"company": company,
+				"solar_project": solar_p1.name,
 				"transaction_date": add_days(nowdate(), -4),
 				"schedule_date": add_days(nowdate(), 4),
-				"items": [{"item_code": "DEMO-SP-550W", "qty": 30, "rate": 14500, "warehouse": wh, "project": "PROJ-0002"}],
+				"items": [{"item_code": "DEMO-SP-550W", "qty": 30, "rate": 14500, "warehouse": wh, "solar_project": solar_p1.name}],
 			}
 		).insert()
 		po_open.submit()
@@ -345,24 +369,25 @@ def seed_demo_data():
 				"doctype": "Purchase Order",
 				"supplier": sup2.name,
 				"company": company,
+				"solar_project": solar_p1.name,
 				"transaction_date": add_days(nowdate(), -8),
 				"schedule_date": add_days(nowdate(), -2),
-				"items": [{"item_code": "DEMO-INV-10KW", "qty": 5, "rate": 62000, "warehouse": wh, "project": "PROJ-0002"}],
+				"items": [{"item_code": "DEMO-INV-10KW", "qty": 5, "rate": 62000, "warehouse": wh, "solar_project": solar_p1.name}],
 			}
 		).insert()
 		po_paid.submit()
 		pr_paid = make_purchase_receipt(po_paid.name)
-		pr_paid.project = "PROJ-0002"
+		pr_paid.solar_project = solar_p1.name
 		pr_paid.insert()
 		pr_paid.submit()
 		pi_paid = make_purchase_invoice(po_paid.name)
-		pi_paid.project = "PROJ-0002"
+		pi_paid.solar_project = solar_p1.name
 		pi_paid.insert()
 		pi_paid.submit()
 
 		# Delivery Note + Demo Simulated E-Way Bill (In Transit)
 		dn = make_delivery_note(so.name)
-		dn.project = "PROJ-0002"
+		dn.solar_project = solar_p1.name
 		dn.insert()
 		dn.submit()
 
@@ -379,7 +404,7 @@ def seed_demo_data():
 
 		# Sales Invoice + Partial Payment (leaves real outstanding balance!)
 		si = make_sales_invoice(so.name)
-		si.project = "PROJ-0002"
+		si.solar_project = solar_p1.name
 		si.insert()
 		si.submit()
 		pe = get_payment_entry("Sales Invoice", si.name, bank_account="Cash - GG")
@@ -396,7 +421,7 @@ def seed_demo_data():
 		inst = frappe.get_doc(
 			{
 				"doctype": "Solar Installation",
-				"project": "PROJ-0002",
+				"project": solar_p1.name,
 				"team_leader": emp_2,
 				"assigned_technicians": "Dev Mishra, Neel Joshi (Demo)",
 				"installation_date": add_days(nowdate(), -3),
@@ -412,16 +437,17 @@ def seed_demo_data():
 		mrp.save()
 
 	# 7. Second Completed Project: DEMO - Apex Cold Storage 25kW
-	if not frappe.db.exists("Project", {"project_name": "DEMO - Apex Cold Storage 25kW"}):
+	if not frappe.db.exists("Solar Project", {"project_name": "DEMO - Apex Cold Storage 25kW"}):
 		p_apex = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": "DEMO - Apex Cold Storage 25kW",
 				"company": company,
 				"customer": cust2.name,
 				"system_capacity_kw": 25.0,
 				"project_manager": emp_1,
 				"site_address": addr2.name,
+				"project_location": "Ahmedabad",
 				"solar_project_stage": "Planning",
 				"expected_start_date": add_days(nowdate(), -30),
 				"expected_end_date": add_days(nowdate(), -2),
@@ -433,7 +459,7 @@ def seed_demo_data():
 				"doctype": "Sales Order",
 				"customer": cust2.name,
 				"company": company,
-				"project": p_apex.name,
+				"solar_project": p_apex.name,
 				"transaction_date": add_days(nowdate(), -28),
 				"delivery_date": add_days(nowdate(), -15),
 				"shipping_address_name": addr2.name,
@@ -444,10 +470,10 @@ def seed_demo_data():
 			}
 		).insert()
 		so2.submit()
-		frappe.db.set_value("Project", p_apex.name, {"sales_order": so2.name, "estimated_costing": so2.base_grand_total})
+		frappe.db.set_value("Solar Project", p_apex.name, {"sales_order": so2.name, "estimated_costing": so2.base_grand_total})
 
 		dn2 = make_delivery_note(so2.name)
-		dn2.project = p_apex.name
+		dn2.solar_project = p_apex.name
 		dn2.insert()
 		dn2.submit()
 		ewb2_res = make_solar_eway_bill_from_delivery_note(dn2.name)
@@ -461,7 +487,7 @@ def seed_demo_data():
 		update_ewaybill_lifecycle(ewb2.name, "delivered")
 
 		si2 = make_sales_invoice(so2.name)
-		si2.project = p_apex.name
+		si2.solar_project = p_apex.name
 		si2.insert()
 		si2.submit()
 		pe2 = get_payment_entry("Sales Invoice", si2.name, bank_account="Cash - GG")
@@ -511,7 +537,7 @@ def seed_demo_data():
 		hnd2.warranty_months = 60
 		hnd2.status = "Completed"
 		hnd2.save()
-		frappe.db.set_value("Project", p_apex.name, "status", "Completed")
+		frappe.db.set_value("Solar Project", p_apex.name, "status", "Completed")
 
 		# Open & Completed Service Requests
 		issue1 = frappe.get_doc(
@@ -519,7 +545,7 @@ def seed_demo_data():
 				"doctype": "Issue",
 				"subject": "DEMO - String Voltage Check Request",
 				"customer": cust2.name,
-				"project": p_apex.name,
+				"solar_project": p_apex.name,
 				"solar_installation": inst2.name,
 				"complaint_category": "Performance problem",
 				"assigned_technician": emp_2,
@@ -546,7 +572,7 @@ def seed_demo_data():
 			{
 				"subject": "DEMO - Monitoring App Onboarding Enquiry",
 				"customer": cust1.name,
-				"project": "PROJ-0002",
+				"solar_project": solar_p1.name,
 				"complaint_category": "General enquiry",
 				"assigned_technician": emp_1,
 			},
@@ -554,4 +580,4 @@ def seed_demo_data():
 
 	if not getattr(frappe.flags, "in_test", False):
 		frappe.db.commit()
-	return {"status": "ok", "project": "PROJ-0002", "message": _("Demo data seeded successfully.")}
+	return {"status": "ok", "project": solar_p1.name, "message": _("Demo data seeded successfully.")}

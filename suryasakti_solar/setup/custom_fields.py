@@ -1,5 +1,20 @@
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+def _solar_project_link_field(insert_after, in_standard_filter=0):
+	"""Build a standard Custom Field definition linking an ERPNext DocType to Solar Project."""
+	field = {
+		"fieldname": "solar_project",
+		"label": "Solar Project",
+		"fieldtype": "Link",
+		"options": "Solar Project",
+		"insert_after": insert_after,
+		"module": "Suryasakti Solar",
+	}
+	if in_standard_filter:
+		field["in_standard_filter"] = 1
+	return field
+
+
 SOLAR_CUSTOM_FIELDS = {
 	"Lead": [
 		{
@@ -112,14 +127,7 @@ SOLAR_CUSTOM_FIELDS = {
 			"insert_after": "solar_section",
 			"module": "Suryasakti Solar",
 		},
-		{
-			"fieldname": "solar_project",
-			"label": "Project",
-			"fieldtype": "Link",
-			"options": "Project",
-			"insert_after": "solar_site_survey",
-			"module": "Suryasakti Solar",
-		},
+		_solar_project_link_field("solar_site_survey", in_standard_filter=1),
 		{
 			"fieldname": "system_capacity_kw",
 			"label": "System Capacity (kW)",
@@ -164,11 +172,12 @@ SOLAR_CUSTOM_FIELDS = {
 			"insert_after": "solar_section",
 			"module": "Suryasakti Solar",
 		},
+		_solar_project_link_field("solar_site_survey", in_standard_filter=1),
 		{
 			"fieldname": "system_capacity_kw",
 			"label": "System Capacity (kW)",
 			"fieldtype": "Float",
-			"insert_after": "solar_site_survey",
+			"insert_after": "solar_project",
 			"module": "Suryasakti Solar",
 		},
 		{
@@ -192,70 +201,17 @@ SOLAR_CUSTOM_FIELDS = {
 			"module": "Suryasakti Solar",
 		},
 	],
-	"Project": [
-		{
-			"fieldname": "solar_section",
-			"label": "Suryasakti Solar Details",
-			"fieldtype": "Section Break",
-			"insert_after": "expected_end_date",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "solar_project_stage",
-			"label": "Solar Project Stage",
-			"fieldtype": "Select",
-			"options": "Planning\nApproved\nMaterial Planning\nProcurement\nReady for Installation\nInstallation In Progress\nQuality Inspection\nCommissioning\nCompleted\nOn Hold\nCancelled",
-			"default": "Planning",
-			"insert_after": "solar_section",
-			"in_standard_filter": 1,
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "quotation",
-			"label": "Quotation",
-			"fieldtype": "Link",
-			"options": "Quotation",
-			"insert_after": "solar_project_stage",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "solar_site_survey",
-			"label": "Site Survey",
-			"fieldtype": "Link",
-			"options": "Solar Site Survey",
-			"insert_after": "quotation",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "solar_col_break",
-			"fieldtype": "Column Break",
-			"insert_after": "solar_site_survey",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "system_capacity_kw",
-			"label": "System Capacity (kW)",
-			"fieldtype": "Float",
-			"insert_after": "solar_col_break",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "project_manager",
-			"label": "Project Manager",
-			"fieldtype": "Link",
-			"options": "Employee",
-			"insert_after": "system_capacity_kw",
-			"module": "Suryasakti Solar",
-		},
-		{
-			"fieldname": "site_address",
-			"label": "Site Address",
-			"fieldtype": "Link",
-			"options": "Address",
-			"insert_after": "project_manager",
-			"module": "Suryasakti Solar",
-		},
-	],
+	"Purchase Order": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Purchase Order Item": [_solar_project_link_field("project")],
+	"Purchase Receipt": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Material Request": [_solar_project_link_field("company", in_standard_filter=1)],
+	"Material Request Item": [_solar_project_link_field("project")],
+	"Stock Entry": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Delivery Note": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Sales Invoice": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Purchase Invoice": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Payment Entry": [_solar_project_link_field("project", in_standard_filter=1)],
+	"Task": [_solar_project_link_field("project", in_standard_filter=1)],
 	"Item": [
 		{
 			"fieldname": "solar_section",
@@ -331,12 +287,13 @@ SOLAR_CUSTOM_FIELDS = {
 			"insert_after": "project",
 			"module": "Suryasakti Solar",
 		},
+		_solar_project_link_field("solar_section", in_standard_filter=1),
 		{
 			"fieldname": "solar_installation",
 			"label": "Solar Installation",
 			"fieldtype": "Link",
 			"options": "Solar Installation",
-			"insert_after": "solar_section",
+			"insert_after": "solar_project",
 			"module": "Suryasakti Solar",
 		},
 		{

@@ -36,10 +36,12 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 				"is_stock_item": 1,
 			}
 		).insert()
+		cust = frappe.db.get_value("Customer", {}, "name")
 		proj = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": "_Test MRP Val Project",
+				"customer": cust,
 				"company": "Growgix Technologies",
 			}
 		).insert()
@@ -88,10 +90,12 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 			}
 		).insert()
 
+		cust = frappe.db.get_value("Customer", {}, "name")
 		project = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": "_Test MRP Flow Project",
+				"customer": cust,
 				"company": company,
 			}
 		).insert()
@@ -130,7 +134,7 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
 		pr = make_purchase_receipt(po.name)
-		pr.project = project.name
+		pr.solar_project = project.name
 		pr.insert()
 		pr.submit()
 

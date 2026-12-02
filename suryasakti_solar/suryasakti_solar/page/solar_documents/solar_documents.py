@@ -4,7 +4,7 @@ from suryasakti_solar.api.permissions import require_suryasakti_access
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")
 SOLAR_DOCTYPES = (
-	"Project",
+	"Solar Project",
 	"Solar Site Survey",
 	"Solar Installation",
 	"Installation Inspection",
@@ -28,6 +28,7 @@ def get_documents_and_photos(project=None, category=None):
 	filters = {"attached_to_doctype": ["in", target_doctypes]}
 
 	if project:
+		frappe.get_doc("Solar Project", project).check_permission("read")
 		allowed_names = {project}
 		for dt, proj_field in (
 			("Solar Site Survey", "project"),
@@ -36,8 +37,8 @@ def get_documents_and_photos(project=None, category=None):
 			("Solar Commissioning", "project"),
 			("Solar Handover", "project"),
 			("Solar Service Visit", "project"),
-			("Sales Order", "project"),
-			("Delivery Note", "project"),
+			("Sales Order", "solar_project"),
+			("Delivery Note", "solar_project"),
 			("Solar E-Way Bill", "project"),
 			("Quotation", "solar_project"),
 		):

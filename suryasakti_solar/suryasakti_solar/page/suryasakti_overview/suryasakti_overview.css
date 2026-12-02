@@ -1,6 +1,6 @@
 .ss-shell {
 	display: grid;
-	grid-template-columns: 248px minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.25rem;
 	padding-block: 0.5rem 2rem;
 	color: var(--ss-text, #0f172a);
@@ -121,9 +121,11 @@
 	text-decoration: none;
 }
 
-.ss-nav-sublink:hover {
-	background: var(--ss-surface-muted, #f1f5f9);
+.ss-nav-sublink:hover,
+.ss-nav-sublink.is-active {
+	background: var(--ss-green-soft, #dcfce7);
 	color: var(--ss-green, #15803d);
+	font-weight: 600;
 	text-decoration: none;
 }
 

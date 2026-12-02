@@ -4,7 +4,7 @@ frappe.ui.form.on("Sales Order", {
 			return;
 		}
 
-		if (!frm.doc.project) {
+		if (!frm.doc.solar_project) {
 			frm.add_custom_button(__("Create Solar Project"), () => {
 				frappe.call({
 					method: "suryasakti_solar.custom.sales.create_or_link_solar_project",
@@ -14,7 +14,7 @@ frappe.ui.form.on("Sales Order", {
 						if (r.message && r.message.project) {
 							frm.reload_doc();
 							frappe.show_alert({
-								message: __("Project {0} linked.", [r.message.project]),
+								message: __("Solar Project {0} linked.", [r.message.project]),
 								indicator: "green",
 							});
 						}
@@ -23,7 +23,7 @@ frappe.ui.form.on("Sales Order", {
 			}, __("Create"));
 		} else {
 			frm.add_custom_button(__("Solar Project Hub"), () => {
-				frappe.route_options = { project: frm.doc.project };
+				frappe.route_options = { project: frm.doc.solar_project };
 				frappe.set_route("solar-project-hub");
 			}, __("View"));
 		}

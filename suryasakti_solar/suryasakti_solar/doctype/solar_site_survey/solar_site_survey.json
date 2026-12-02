@@ -70,8 +70,8 @@
    "fieldname": "project",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Project",
-   "options": "Project"
+   "label": "Solar Project",
+   "options": "Solar Project"
   },
   {
    "fieldname": "site_address",
@@ -229,8 +229,8 @@
    "write": 1
   },
   {
-   "create": 1,
-   "delete": 1,
+   "create": 0,
+   "delete": 0,
    "email": 1,
    "export": 1,
    "print": 1,
@@ -238,7 +238,7 @@
    "report": 1,
    "role": "Management",
    "share": 1,
-   "write": 1
+   "write": 0
   },
   {
    "create": 1,

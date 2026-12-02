@@ -9,11 +9,11 @@ class SolarHandover(Document):
 
 	def validate(self):
 		"""Compute warranty end date and validate completion prerequisites."""
-		if not self.project or not frappe.db.exists("Project", self.project):
-			frappe.throw(_("A valid Project is required."))
+		if not self.project or not frappe.db.exists("Solar Project", self.project):
+			frappe.throw(_("A valid Solar Project is required."))
 
 		if not self.customer:
-			self.customer = frappe.db.get_value("Project", self.project, "customer")
+			self.customer = frappe.db.get_value("Solar Project", self.project, "customer")
 
 		if cint(self.warranty_months) < 0:
 			frappe.throw(_("Warranty (Months) cannot be negative."))
@@ -41,5 +41,14 @@ class SolarHandover(Document):
 					"actual_completion": self.handover_date or nowdate(),
 				},
 			)
-		if self.project and frappe.db.has_column("Project", "solar_project_stage"):
-			frappe.db.set_value("Project", self.project, "solar_project_stage", "Completed")
+		if self.project and frappe.db.exists("Solar Project", self.project):
+			frappe.db.set_value(
+				"Solar Project",
+				self.project,
+				{
+					"solar_project_stage": "Completed",
+					"status": "Completed",
+					"actual_end_date": self.handover_date or nowdate(),
+					"percent_complete": 100.0,
+				},
+			)

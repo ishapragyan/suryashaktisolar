@@ -38,5 +38,5 @@ class InstallationInspection(Document):
 			current = frappe.db.get_value("Solar Installation", self.installation, "stage")
 			if current not in ("Commissioning", "Customer handover"):
 				frappe.db.set_value("Solar Installation", self.installation, "stage", "Quality inspection")
-				if self.project and frappe.db.has_column("Project", "solar_project_stage"):
-					frappe.db.set_value("Project", self.project, "solar_project_stage", "Quality Inspection")
+				if self.project and frappe.db.exists("Solar Project", self.project):
+					frappe.db.set_value("Solar Project", self.project, "solar_project_stage", "Quality Inspection")

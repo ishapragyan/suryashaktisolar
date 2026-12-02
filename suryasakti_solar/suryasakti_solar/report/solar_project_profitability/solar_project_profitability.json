@@ -18,7 +18,7 @@
  "name": "Solar Project Profitability",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Project",
+ "ref_doctype": "Solar Project",
  "report_name": "Solar Project Profitability",
  "report_type": "Script Report",
  "roles": [

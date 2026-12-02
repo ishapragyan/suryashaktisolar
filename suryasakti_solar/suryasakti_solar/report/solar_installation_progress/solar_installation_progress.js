@@ -1,6 +1,6 @@
 frappe.query_reports["Solar Installation Progress"] = {
 	filters: [
-		{ fieldname: "project", label: __("Project"), fieldtype: "Link", options: "Project" },
+		{ fieldname: "project", label: __("Solar Project"), fieldtype: "Link", options: "Solar Project" },
 		{ fieldname: "team_leader", label: __("Team Leader"), fieldtype: "Link", options: "Employee" },
 		{
 			fieldname: "stage",

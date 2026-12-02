@@ -4,16 +4,16 @@ class SolarDocumentsGallery {
 		this.$root = $('<div class="ss-hub"></div>').appendTo(this.page.main);
 		this.project_field = this.page.add_field({
 			fieldname: "project",
-			label: __("Project"),
+			label: __("Solar Project"),
 			fieldtype: "Link",
-			options: "Project",
+			options: "Solar Project",
 			change: () => this.refresh(),
 		});
 		this.category_field = this.page.add_field({
 			fieldname: "category",
 			label: __("Record Type"),
 			fieldtype: "Select",
-			options: "\nProject\nSolar Site Survey\nSolar Installation\nInstallation Inspection\nSolar Commissioning\nSolar Handover\nSolar Service Visit\nQuotation\nSales Order\nDelivery Note\nSolar E-Way Bill",
+			options: "\nSolar Project\nSolar Site Survey\nSolar Installation\nInstallation Inspection\nSolar Commissioning\nSolar Handover\nSolar Service Visit\nQuotation\nSales Order\nDelivery Note\nSolar E-Way Bill",
 			change: () => this.refresh(),
 		});
 		this.page.set_secondary_action(__("Refresh"), () => this.refresh());

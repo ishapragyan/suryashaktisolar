@@ -43,11 +43,11 @@ NAVIGATION_SECTIONS = [
 		"key": "projects",
 		"label": "Projects",
 		"icon": "folder-kanban",
-		"route": ["List", "Project"],
-		"doctype": "Project",
+		"route": ["List", "Solar Project"],
+		"doctype": "Solar Project",
 		"items": [
-			{"label": "All Projects", "route": ["List", "Project"], "doctype": "Project"},
-			{"label": "Solar Project Hub", "route": ["solar-project-hub"], "doctype": "Project"},
+			{"label": "Solar Projects", "route": ["List", "Solar Project"], "doctype": "Solar Project"},
+			{"label": "Solar Project Hub", "route": ["solar-project-hub"], "doctype": "Solar Project"},
 			{"label": "Project Tasks", "route": ["List", "Task"], "doctype": "Task"},
 		],
 	},
@@ -162,7 +162,6 @@ NAVIGATION_SECTIONS = [
 			{"label": "Solar E-Way Bill Status", "route": ["query-report", "Solar E-Way Bill Status"], "report": "Solar E-Way Bill Status"},
 			{"label": "Solar Installation Progress", "route": ["query-report", "Solar Installation Progress"], "report": "Solar Installation Progress"},
 			{"label": "Solar Service & Warranty", "route": ["query-report", "Solar Service and Warranty History"], "report": "Solar Service and Warranty History"},
-			{"label": "Project Summary", "route": ["query-report", "Project Summary"], "report": "Project Summary"},
 			{"label": "Stock Balance", "route": ["query-report", "Stock Balance"], "report": "Stock Balance"},
 			{"label": "Sales Analytics", "route": ["query-report", "Sales Analytics"], "report": "Sales Analytics"},
 			{"label": "Purchase Order Analysis", "route": ["query-report", "Purchase Order Analysis"], "report": "Purchase Order Analysis"},
@@ -227,7 +226,10 @@ def _get_kpis(company):
 	company_filter = {"company": company} if company else {}
 
 	active_leads = _count_list("Lead", {"status": ["not in", ["Converted", "Do Not Contact"]]})
-	new_enquiries = _count_list("Lead", {"status": ["in", ["Lead", "Open"]]})
+	if frappe.db.has_column("Lead", "solar_stage"):
+		new_enquiries = _count_list("Lead", {"solar_stage": ["in", ["New", "Contacted"]]})
+	else:
+		new_enquiries = _count_list("Lead", {"status": ["in", ["Lead", "Open"]]})
 
 	confirmed_sales_count = None
 	confirmed_sales_value = None
@@ -241,23 +243,47 @@ def _get_kpis(company):
 		confirmed_sales_count = len(orders)
 		confirmed_sales_value = sum(flt(o.base_grand_total) for o in orders)
 
-	active_projects = _count_list("Project", {"status": "Open", **company_filter})
+	active_projects = _count_list("Solar Project", {"status": "Open", **company_filter})
 
 	projects_under_installation = None
-	if _can_read("Project") and _can_read("Task"):
-		open_task_projects = set(
-			frappe.get_list(
-				"Task",
-				filters={"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]], "project": ["is", "set"], **company_filter},
-				pluck="project",
-				limit_page_length=0,
+	if _can_read("Solar Project"):
+		inst_projects = set()
+		if frappe.db.has_column("Solar Project", "solar_project_stage"):
+			inst_projects.update(
+				frappe.get_list(
+					"Solar Project",
+					filters={"status": "Open", "solar_project_stage": "Installation In Progress", **company_filter},
+					pluck="name",
+					limit_page_length=0,
+				)
 			)
-		)
-		if open_task_projects:
+		if _can_read("Solar Installation"):
+			inst_projects.update(
+				frappe.get_list(
+					"Solar Installation",
+					filters={"stage": ["!=", "Customer handover"], "project": ["is", "set"]},
+					pluck="project",
+					limit_page_length=0,
+				)
+			)
+		if _can_read("Task") and frappe.db.has_column("Task", "solar_project"):
+			inst_projects.update(
+				frappe.get_list(
+					"Task",
+					filters={
+						"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]],
+						"solar_project": ["is", "set"],
+						**company_filter,
+					},
+					pluck="solar_project",
+					limit_page_length=0,
+				)
+			)
+		if inst_projects:
 			projects_under_installation = len(
 				frappe.get_list(
-					"Project",
-					filters={"name": ["in", list(open_task_projects)], "status": "Open", **company_filter},
+					"Solar Project",
+					filters={"name": ["in", list(inst_projects)], "status": "Open", **company_filter},
 					pluck="name",
 					limit_page_length=0,
 				)
@@ -265,10 +291,29 @@ def _get_kpis(company):
 		else:
 			projects_under_installation = 0
 
-	pending_installations = _count_list(
-		"Task",
-		{"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]], **company_filter},
-	)
+	pending_installations = None
+	if _can_read("Solar Installation") or _can_read("Task"):
+		count_val = 0
+		if _can_read("Solar Installation"):
+			inst_filters = {"stage": ["!=", "Customer handover"]}
+			if company:
+				comp_projects = frappe.get_list("Solar Project", filters=company_filter, pluck="name", limit_page_length=0)
+				inst_filters["project"] = ["in", comp_projects or ["__none__"]]
+			count_val += len(frappe.get_list("Solar Installation", filters=inst_filters, pluck="name", limit_page_length=0))
+		if _can_read("Task") and frappe.db.has_column("Task", "solar_project"):
+			count_val += len(
+				frappe.get_list(
+					"Task",
+					filters={
+						"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]],
+						"solar_project": ["is", "set"],
+						**company_filter,
+					},
+					pluck="name",
+					limit_page_length=0,
+				)
+			)
+		pending_installations = count_val
 
 	inventory_valuation = None
 	low_stock_materials = None
@@ -315,27 +360,48 @@ def _get_kpis(company):
 	)
 
 	ewaybills_attention = None
-	if _can_read("e-Waybill Log") and _can_read("Delivery Note"):
+	if _can_read("Solar E-Way Bill") or (_can_read("e-Waybill Log") and _can_read("Delivery Note")):
 		soon = add_days(now_datetime(), 1)
-		expiring_logs = frappe.get_list(
-			"e-Waybill Log",
-			filters={"is_cancelled": 0, "valid_upto": ["<=", soon]},
-			pluck="name",
-			limit_page_length=0,
-		)
-		threshold = flt(frappe.db.get_single_value("GST Settings", "e_waybill_threshold") or 50000)
-		missing_dn = frappe.get_list(
-			"Delivery Note",
-			filters={
-				"docstatus": 1,
-				"ewaybill": ["in", ["", None]],
-				"base_grand_total": [">=", threshold],
-				**company_filter,
-			},
-			pluck="name",
-			limit_page_length=0,
-		)
-		ewaybills_attention = len(expiring_logs) + len(missing_dn)
+		attention_count = 0
+		covered_dns = set()
+		if _can_read("Solar E-Way Bill"):
+			sewb_rows = frappe.get_list(
+				"Solar E-Way Bill",
+				filters=company_filter,
+				fields=["name", "status", "valid_upto", "delivery_note"],
+				limit_page_length=0,
+			)
+			for r in sewb_rows:
+				if r.delivery_note and r.status not in ("Cancelled", "Failed"):
+					covered_dns.add(r.delivery_note)
+				if r.status in ("Draft", "Validated", "Ready for Generation", "Failed", "Expired"):
+					attention_count += 1
+				elif r.status in ("Generated", "In Transit", "Extended") and r.valid_upto and r.valid_upto <= soon:
+					attention_count += 1
+		if _can_read("e-Waybill Log"):
+			attention_count += len(
+				frappe.get_list(
+					"e-Waybill Log",
+					filters={"is_cancelled": 0, "valid_upto": ["<=", soon]},
+					pluck="name",
+					limit_page_length=0,
+				)
+			)
+		if _can_read("Delivery Note"):
+			threshold = flt(frappe.db.get_single_value("GST Settings", "e_waybill_threshold") or 50000)
+			missing_dn = frappe.get_list(
+				"Delivery Note",
+				filters={
+					"docstatus": 1,
+					"ewaybill": ["in", ["", None]],
+					"base_grand_total": [">=", threshold],
+					**company_filter,
+				},
+				pluck="name",
+				limit_page_length=0,
+			)
+			attention_count += sum(1 for dn in missing_dn if dn not in covered_dns)
+		ewaybills_attention = attention_count
 
 	service_requests = _count_list("Issue", {"status": ["in", ["Open", "Replied", "On Hold"]]})
 
@@ -422,7 +488,7 @@ def _get_recent_activities(company):
 		("Lead", "lead_name", "status", {}),
 		("Quotation", "party_name", "status", {"company": company} if company else {}),
 		("Sales Order", "customer_name", "status", {"company": company} if company else {}),
-		("Project", "project_name", "status", {"company": company} if company else {}),
+		("Solar Project", "project_name", "status", {"company": company} if company else {}),
 		("Purchase Order", "supplier_name", "status", {"company": company} if company else {}),
 		("Delivery Note", "customer_name", "status", {"company": company} if company else {}),
 		("Issue", "subject", "status", {}),
@@ -453,15 +519,18 @@ def _get_recent_activities(company):
 
 
 def _get_upcoming_tasks(company):
-	if not _can_read("Task"):
+	if not _can_read("Task") or not frappe.db.has_column("Task", "solar_project"):
 		return []
-	filters = {"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]]}
+	filters = {
+		"status": ["in", ["Open", "Working", "Pending Review", "Overdue"]],
+		"solar_project": ["is", "set"],
+	}
 	if company:
 		filters["company"] = company
 	return frappe.get_list(
 		"Task",
 		filters=filters,
-		fields=["name", "subject", "project", "status", "priority", "exp_end_date", "progress"],
+		fields=["name", "subject", "solar_project as project", "status", "priority", "exp_end_date", "progress"],
 		order_by="exp_end_date asc, modified desc",
 		limit=6,
 	)
@@ -493,8 +562,8 @@ def _get_alerts(company, kpis):
 				}
 			)
 
-	if _can_read("Task"):
-		overdue_filters = {"status": "Overdue"}
+	if _can_read("Task") and frappe.db.has_column("Task", "solar_project"):
+		overdue_filters = {"status": "Overdue", "solar_project": ["is", "set"]}
 		if company:
 			overdue_filters["company"] = company
 		overdue_count = len(frappe.get_list("Task", filters=overdue_filters, pluck="name", limit_page_length=0))
@@ -546,9 +615,14 @@ def get_executive_dashboard(company=None):
 		"kpis": kpis,
 		"charts": {
 			"monthly_sales": _get_monthly_sales(resolved_company),
-			"project_status": _group_counts("Project", "status", company_filter),
+			"project_status": _group_counts("Solar Project", "status", company_filter),
 			"lead_conversion": _group_counts("Lead", "status"),
-			"installation_progress": _group_counts("Task", "status", company_filter),
+			"installation_progress": (
+				_group_counts("Task", "status", {"solar_project": ["is", "set"], **company_filter})
+				if frappe.db.has_column("Task", "solar_project")
+				and _count_list("Task", {"solar_project": ["is", "set"], **company_filter})
+				else _group_counts("Solar Installation", "stage")
+			),
 		},
 		"recent_activities": _get_recent_activities(resolved_company),
 		"upcoming_tasks": _get_upcoming_tasks(resolved_company),

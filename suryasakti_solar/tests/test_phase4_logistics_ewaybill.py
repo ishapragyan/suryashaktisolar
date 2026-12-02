@@ -46,7 +46,7 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 
 		project = frappe.get_doc(
 			{
-				"doctype": "Project",
+				"doctype": "Solar Project",
 				"project_name": f"_Test EWB Project {suffix}",
 				"company": company,
 				"customer": customer.name,
@@ -70,7 +70,7 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 				"doctype": "Delivery Note",
 				"customer": customer.name,
 				"company": company,
-				"project": project.name,
+				"solar_project": project.name,
 				"posting_date": nowdate(),
 				"items": [{"item_code": item.name, "qty": 5, "rate": 15000, "warehouse": wh}],
 			}

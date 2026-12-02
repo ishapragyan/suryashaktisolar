@@ -1,7 +1,7 @@
 frappe.query_reports["Solar E-Way Bill Status"] = {
 	filters: [
 		{ fieldname: "company", label: __("Company"), fieldtype: "Link", options: "Company", default: frappe.defaults.get_user_default("Company") },
-		{ fieldname: "project", label: __("Project"), fieldtype: "Link", options: "Project" },
+		{ fieldname: "project", label: __("Solar Project"), fieldtype: "Link", options: "Solar Project" },
 		{
 			fieldname: "status",
 			label: __("Status"),

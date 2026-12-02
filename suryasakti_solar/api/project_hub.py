@@ -14,9 +14,9 @@ def _safe_list(doctype, filters, fields, order_by="modified desc", limit=50):
 
 @frappe.whitelist()
 def get_project_hub_data(project):
-	"""Return all 10 tabs of connected Project data using permission-aware queries."""
+	"""Return all 10 tabs of connected Solar Project data using permission-aware queries."""
 	require_suryasakti_access()
-	proj = frappe.get_doc("Project", project)
+	proj = frappe.get_doc("Solar Project", project)
 	proj.check_permission("read")
 
 	currency = frappe.db.get_value("Company", proj.company, "default_currency") or "INR"
@@ -64,7 +64,7 @@ def get_project_hub_data(project):
 
 	sales_orders = _safe_list(
 		"Sales Order",
-		{"project": proj.name},
+		{"solar_project": proj.name},
 		["name", "customer_name", "transaction_date", "grand_total", "per_delivered", "status"],
 	)
 
@@ -76,24 +76,18 @@ def get_project_hub_data(project):
 
 	material_requests = _safe_list(
 		"Material Request",
-		{"project": proj.name} if frappe.db.has_column("Material Request", "project") else {"name": ["in", []]},
+		{"solar_project": proj.name} if frappe.db.has_column("Material Request", "solar_project") else {"name": ["in", []]},
 		["name", "material_request_type", "transaction_date", "status"],
 	)
-	if not material_requests and frappe.has_permission("Material Request", "read"):
+	if not material_requests and frappe.has_permission("Material Request", "read") and frappe.db.has_column("Material Request Item", "solar_project"):
 		mr_names = frappe.get_all(
 			"Material Request Item",
-			filters={"project": proj.name},
+			filters={"solar_project": proj.name},
 			pluck="parent",
 			distinct=True,
 		)
 		if mr_names:
-			material_planning = _safe_list(
-		"Solar Material Requirement",
-		{"project": proj.name},
-		["name", "sales_order", "required_by_date", "status"],
-	)
-
-	material_requests = _safe_list(
+			material_requests = _safe_list(
 				"Material Request",
 				{"name": ["in", mr_names]},
 				["name", "material_request_type", "transaction_date", "status"],
@@ -101,28 +95,40 @@ def get_project_hub_data(project):
 
 	stock_entries = _safe_list(
 		"Stock Entry",
-		{"project": proj.name},
+		{"solar_project": proj.name},
 		["name", "stock_entry_type", "posting_date", "total_outgoing_value", "docstatus"],
 	)
 
 	purchase_orders = []
 	if frappe.has_permission("Purchase Order", "read"):
-		po_names = frappe.get_all(
-			"Purchase Order Item",
-			filters={"project": proj.name},
-			pluck="parent",
-			distinct=True,
-		)
+		po_names = set()
+		if frappe.db.has_column("Purchase Order", "solar_project"):
+			po_names.update(
+				frappe.get_all(
+					"Purchase Order",
+					filters={"solar_project": proj.name},
+					pluck="name",
+				)
+			)
+		if frappe.db.has_column("Purchase Order Item", "solar_project"):
+			po_names.update(
+				frappe.get_all(
+					"Purchase Order Item",
+					filters={"solar_project": proj.name},
+					pluck="parent",
+					distinct=True,
+				)
+			)
 		if po_names:
 			purchase_orders = _safe_list(
 				"Purchase Order",
-				{"name": ["in", po_names]},
+				{"name": ["in", list(po_names)]},
 				["name", "supplier_name", "transaction_date", "grand_total", "status"],
 			)
 
 	purchase_receipts = _safe_list(
 		"Purchase Receipt",
-		{"project": proj.name},
+		{"solar_project": proj.name},
 		["name", "supplier_name", "posting_date", "grand_total", "status"],
 	)
 
@@ -136,6 +142,16 @@ def get_project_hub_data(project):
 		{"project": proj.name},
 		["name", "installation", "inspection_date", "inspection_result"],
 	)
+	commissionings = _safe_list(
+		"Solar Commissioning",
+		{"project": proj.name},
+		["name", "installation", "commissioning_date", "grid_sync_status", "status"],
+	)
+	handovers = _safe_list(
+		"Solar Handover",
+		{"project": proj.name},
+		["name", "installation", "handover_date", "customer_signoff", "status"],
+	)
 	service_visits = _safe_list(
 		"Solar Service Visit",
 		{"project": proj.name},
@@ -144,14 +160,14 @@ def get_project_hub_data(project):
 
 	tasks = _safe_list(
 		"Task",
-		{"project": proj.name},
+		{"solar_project": proj.name},
 		["name", "subject", "status", "priority", "progress", "exp_start_date", "exp_end_date"],
 		order_by="creation asc",
 	)
 
 	delivery_notes = _safe_list(
 		"Delivery Note",
-		{"project": proj.name},
+		{"solar_project": proj.name},
 		["name", "customer_name", "posting_date", "grand_total", "ewaybill", "status"],
 	)
 	solar_eway_bills = _safe_list(
@@ -172,20 +188,30 @@ def get_project_hub_data(project):
 
 	sales_invoices = _safe_list(
 		"Sales Invoice",
-		{"project": proj.name, "docstatus": ["!=", 2]},
+		{"solar_project": proj.name, "docstatus": ["!=", 2]},
 		["name", "posting_date", "grand_total", "outstanding_amount", "status"],
 	)
 	purchase_invoices = _safe_list(
 		"Purchase Invoice",
-		{"project": proj.name, "docstatus": ["!=", 2]},
+		{"solar_project": proj.name, "docstatus": ["!=", 2]},
 		["name", "supplier_name", "posting_date", "grand_total", "outstanding_amount", "status"],
 	)
 
-	attached_targets = [("Project", proj.name)]
-	for s in surveys:
-		attached_targets.append(("Solar Site Survey", s.name))
-	for so in sales_orders:
-		attached_targets.append(("Sales Order", so.name))
+	attached_targets = [("Solar Project", proj.name)]
+	for dt, rows in (
+		("Solar Site Survey", surveys),
+		("Quotation", quotations),
+		("Sales Order", sales_orders),
+		("Delivery Note", delivery_notes),
+		("Solar E-Way Bill", solar_eway_bills),
+		("Solar Installation", installations),
+		("Installation Inspection", inspections),
+		("Solar Commissioning", commissionings),
+		("Solar Handover", handovers),
+		("Solar Service Visit", service_visits),
+	):
+		for r in rows:
+			attached_targets.append((dt, r.name))
 
 	files = []
 	if frappe.has_permission("File", "read"):
@@ -208,7 +234,7 @@ def get_project_hub_data(project):
 
 	versions = frappe.get_all(
 		"Version",
-		filters={"ref_doctype": "Project", "docname": proj.name},
+		filters={"ref_doctype": "Solar Project", "docname": proj.name},
 		fields=["name", "owner", "creation"],
 		order_by="creation desc",
 		limit=15,
@@ -233,7 +259,7 @@ def get_project_hub_data(project):
 			"project_manager": proj.get("project_manager"),
 			"expected_start_date": str(proj.expected_start_date or ""),
 			"expected_end_date": str(proj.expected_end_date or ""),
-			"percent_complete": flt(proj.percent_complete),
+			"percent_complete": flt(proj.percent_complete) or (round(sum(flt(i.completion_percentage) for i in installations) / len(installations), 1) if installations else 0.0),
 			"contract_value": contract_value,
 			"pending_tasks": pending_tasks,
 			"outstanding_payments": outstanding,
@@ -252,6 +278,8 @@ def get_project_hub_data(project):
 		"purchase_receipts": purchase_receipts,
 		"installations": installations,
 		"inspections": inspections,
+		"commissionings": commissionings,
+		"handovers": handovers,
 		"service_visits": service_visits,
 		"tasks": tasks,
 		"delivery_notes": delivery_notes,

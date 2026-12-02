@@ -8,7 +8,7 @@ def execute(filters=None):
 		{"fieldname": "name", "label": _("Service Request"), "fieldtype": "Link", "options": "Issue", "width": 140},
 		{"fieldname": "subject", "label": _("Subject"), "fieldtype": "Data", "width": 200},
 		{"fieldname": "customer", "label": _("Customer"), "fieldtype": "Link", "options": "Customer", "width": 150},
-		{"fieldname": "project", "label": _("Project"), "fieldtype": "Link", "options": "Project", "width": 120},
+		{"fieldname": "project", "label": _("Solar Project"), "fieldtype": "Link", "options": "Solar Project", "width": 140},
 		{"fieldname": "complaint_category", "label": _("Category"), "fieldtype": "Data", "width": 130},
 		{"fieldname": "warranty_status", "label": _("Warranty"), "fieldtype": "Data", "width": 120},
 		{"fieldname": "service_stage", "label": _("Service Stage"), "fieldtype": "Data", "width": 120},
@@ -19,18 +19,21 @@ def execute(filters=None):
 	]
 
 	query_filters = {}
-	for field in ("project", "customer", "warranty_status", "complaint_category", "service_stage"):
+	if filters.get("project"):
+		query_filters["solar_project"] = filters.get("project")
+	for field in ("customer", "warranty_status", "complaint_category", "service_stage"):
 		if filters.get(field):
 			query_filters[field] = filters.get(field)
 
-	issues = frappe.get_list(
+	raw_issues = frappe.get_list(
 		"Issue",
 		filters=query_filters,
 		fields=[
 			"name",
 			"subject",
 			"customer",
-			"project",
+			"solar_project as project",
+			"project as erpnext_project",
 			"complaint_category",
 			"warranty_status",
 			"service_stage",
@@ -39,6 +42,7 @@ def execute(filters=None):
 		order_by="modified desc",
 		limit_page_length=0,
 	)
+	issues = [i for i in raw_issues if i.project or not i.erpnext_project]
 	if not issues:
 		return columns, []
 
