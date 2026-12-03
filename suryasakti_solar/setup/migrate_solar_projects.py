@@ -262,16 +262,22 @@ if __name__ == "__main__":
 	import argparse
 	import os
 	import sys
+	from pathlib import Path
+
+	bench_dir = Path(__file__).resolve().parents[4]
+	sites_dir = bench_dir / "sites"
+	current_site_file = sites_dir / "currentsite.txt"
+	default_site = current_site_file.read_text().strip() if current_site_file.exists() else None
 
 	parser = argparse.ArgumentParser(description="Migrate Suryasakti Project links to Solar Project.")
-	parser.add_argument("--site", default="erpnext.localhost")
+	parser.add_argument("--site", default=default_site, required=default_site is None)
 	parser.add_argument("--dry-run", action="store_true", help="Preview migration without writing to DB.")
 	parser.add_argument("--execute", action="store_true", help="Apply migration to DB.")
 	args = parser.parse_args()
 
 	dry_run_mode = not args.execute or args.dry_run
-	sys.path.insert(0, "/home/isha/frappe/frappe-bench-v16/apps/frappe")
-	os.chdir("/home/isha/frappe/frappe-bench-v16/sites")
+	sys.path.insert(0, str(bench_dir / "apps" / "frappe"))
+	os.chdir(sites_dir)
 	frappe.init(site=args.site, sites_path=".")
 	frappe.connect()
 	try:

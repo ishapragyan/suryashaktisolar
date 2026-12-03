@@ -2,6 +2,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate
 
+from suryasakti_solar.setup.defaults import get_company_context
 from suryasakti_solar.suryasakti_solar.doctype.solar_installation.solar_installation import (
 	make_commissioning,
 	make_handover,
@@ -19,13 +20,14 @@ class IntegrationTestPhase5OperationsService(IntegrationTestCase):
 	"""Scenarios D & E: Installation -> QC -> Commissioning -> Handover, Documents, and Service."""
 
 	def _seed_project_and_employee(self, suffix):
-		company = "Growgix Technologies"
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
 		customer = frappe.get_doc(
 			{
 				"doctype": "Customer",
 				"customer_name": f"Ops Solar Customer {suffix}",
-				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "All Customer Groups",
-				"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "All Territories",
+				"customer_group": ctx.customer_group,
+				"territory": ctx.territory,
 			}
 		).insert()
 		project = frappe.get_doc(
@@ -48,11 +50,12 @@ class IntegrationTestPhase5OperationsService(IntegrationTestCase):
 				"company": company,
 			}
 		).insert().name
-		return company, customer, project, employee
+		return ctx, customer, project, employee
 
 	def test_scenario_d_and_e_installation_qc_commissioning_handover_and_service(self):
-		company, customer, project, employee = self._seed_project_and_employee("01")
-		wh = "Main Warehouse - GG"
+		ctx, customer, project, employee = self._seed_project_and_employee("01")
+		company = ctx.company
+		wh = ctx.warehouse
 
 		# 1. Create Solar Installation -> default 10 checklist items seeded
 		inst = frappe.get_doc(

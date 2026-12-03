@@ -7,24 +7,26 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
 from suryasakti_solar.api.project_hub import get_project_hub_data
+from suryasakti_solar.setup.defaults import get_company_context
 
 
 class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 	"""Scenario F (Purchase & Sales financial cycles) and all 6 Suryasakti Script Reports."""
 
 	def test_scenario_f_financial_flows_and_profitability_report(self):
-		company = "Growgix Technologies"
-		wh = "Main Warehouse - GG"
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
+		wh = ctx.warehouse
 		supplier = frappe.db.get_value("Supplier", {}, "name") or frappe.get_doc(
-			{"doctype": "Supplier", "supplier_name": "_Test Fin Supplier"}
+			{"doctype": "Supplier", "supplier_name": "_Test Fin Supplier", "supplier_group": ctx.supplier_group}
 		).insert().name
 
 		customer = frappe.get_doc(
 			{
 				"doctype": "Customer",
 				"customer_name": "_Test Fin Solar Customer",
-				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "All Customer Groups",
-				"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "All Territories",
+				"customer_group": ctx.customer_group,
+				"territory": ctx.territory,
 			}
 		).insert()
 
@@ -75,7 +77,7 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 		pi.insert()
 		pi.submit()
 
-		pe_pay = get_payment_entry("Purchase Invoice", pi.name, bank_account="Cash - GG")
+		pe_pay = get_payment_entry("Purchase Invoice", pi.name, bank_account=ctx.cash_account)
 		pe_pay.reference_no = "PAY-DEMO-01"
 		pe_pay.reference_date = nowdate()
 		pe_pay.insert()
@@ -107,7 +109,7 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 		si.insert()
 		si.submit()
 
-		pe_rec = get_payment_entry("Sales Invoice", si.name, bank_account="Cash - GG")
+		pe_rec = get_payment_entry("Sales Invoice", si.name, bank_account=ctx.cash_account)
 		pe_rec.reference_no = "REC-DEMO-01"
 		pe_rec.reference_date = nowdate()
 		pe_rec.insert()
@@ -133,11 +135,12 @@ class IntegrationTestPhase6AccountsReports(IntegrationTestCase):
 		self.assertEqual(row["gross_margin"], 60000.0)
 
 	def test_all_six_script_reports_execute_cleanly(self):
+		ctx = get_company_context(create_if_missing=True)
 		reports = [
 			("Solar Lead Pipeline", {}),
-			("Solar Project Profitability", {"company": "Growgix Technologies"}),
-			("Solar Material Usage and Shortages", {"company": "Growgix Technologies"}),
-			("Solar E-Way Bill Status", {"company": "Growgix Technologies"}),
+			("Solar Project Profitability", {"company": ctx.company}),
+			("Solar Material Usage and Shortages", {"company": ctx.company}),
+			("Solar E-Way Bill Status", {"company": ctx.company}),
 			("Solar Installation Progress", {}),
 			("Solar Service and Warranty History", {}),
 		]

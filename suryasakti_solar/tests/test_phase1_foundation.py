@@ -3,6 +3,7 @@ from frappe.tests import IntegrationTestCase
 
 from suryasakti_solar.api.dashboard import NAVIGATION_SECTIONS, get_executive_dashboard
 from suryasakti_solar.api.permissions import has_app_permission, require_suryasakti_access
+from suryasakti_solar.setup.defaults import ensure_sample_customer, get_company_context
 from suryasakti_solar.setup.roles import SURYASAKTI_ROLES
 
 
@@ -31,27 +32,31 @@ class IntegrationTestPhase1Foundation(IntegrationTestCase):
 					self.assertTrue(frappe.db.exists("Report", item["report"]), f"Missing Report {item['report']}")
 
 	def test_live_dashboard_reflects_real_database_records(self):
-		data = get_executive_dashboard(company="Growgix Technologies")
-		self.assertEqual(data["company"], "Growgix Technologies")
-		self.assertGreaterEqual(data["kpis"]["active_projects"], 1)
-		self.assertTrue(frappe.db.exists("Solar Project", {"legacy_erpnext_project": "PROJ-0002"}))
+		ctx = get_company_context(create_if_missing=True)
+		data = get_executive_dashboard(company=ctx.company)
+		self.assertEqual(data["company"], ctx.company)
+		if frappe.db.exists("Project", "PROJ-0002"):
+			self.assertGreaterEqual(data["kpis"]["active_projects"], 1)
+			self.assertTrue(frappe.db.exists("Solar Project", {"legacy_erpnext_project": "PROJ-0002"}))
 
 		baseline_projects = data["kpis"]["active_projects"]
-		cust = frappe.db.get_value("Customer", {}, "name")
+		cust = ensure_sample_customer(ctx=ctx)
 		proj = frappe.get_doc(
 			{
 				"doctype": "Solar Project",
 				"project_name": "_Test Solar Live KPI Project",
 				"customer": cust,
-				"company": "Growgix Technologies",
+				"company": ctx.company,
 				"status": "Open",
 			}
 		).insert()
-		updated = get_executive_dashboard(company="Growgix Technologies")
+		updated = get_executive_dashboard(company=ctx.company)
 		self.assertEqual(updated["kpis"]["active_projects"], baseline_projects + 1)
-		self.assertEqual(proj.company, "Growgix Technologies")
+		self.assertEqual(proj.company, ctx.company)
 
 	def test_growgix_builder_suite_preserved(self):
+		if "growgix_builder_suite" not in frappe.get_installed_apps():
+			self.skipTest("growgix_builder_suite is not installed on this standalone site.")
 		self.assertTrue(frappe.db.exists("Workspace", "GrowGix Projects"))
 		self.assertTrue(frappe.db.exists("Page", "unit-board"))
 		self.assertTrue(frappe.db.exists("Unit", "A-101"))

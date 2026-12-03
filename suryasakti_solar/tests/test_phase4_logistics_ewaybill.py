@@ -4,6 +4,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate
 
+from suryasakti_solar.setup.defaults import get_company_context
 from suryasakti_solar.suryasakti_solar.doctype.solar_e_way_bill.solar_e_way_bill import (
 	generate_ewaybill_record,
 	has_live_india_compliance_credentials,
@@ -20,8 +21,9 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 	"""Scenario C: Delivery Note -> Solar E-Way Bill validation, Demo Mode restriction, and lifecycle."""
 
 	def _create_delivery_note(self, suffix):
-		company = "Growgix Technologies"
-		wh = "Main Warehouse - GG"
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
+		wh = ctx.warehouse
 		item = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -39,8 +41,8 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 			{
 				"doctype": "Customer",
 				"customer_name": f"EWB Solar Buyer {suffix}",
-				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "All Customer Groups",
-				"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "All Territories",
+				"customer_group": ctx.customer_group,
+				"territory": ctx.territory,
 			}
 		).insert()
 
@@ -79,7 +81,8 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 		return dn, project
 
 	def test_live_credentials_not_faked_and_demo_mode_explicit(self):
-		live_ready, _reason = has_live_india_compliance_credentials("Growgix Technologies")
+		ctx = get_company_context(create_if_missing=True)
+		live_ready, _reason = has_live_india_compliance_credentials(ctx.company)
 		self.assertFalse(live_ready)
 
 		dn, project = self._create_delivery_note("01")
@@ -128,6 +131,6 @@ class IntegrationTestPhase4LogisticsEwayBill(IntegrationTestCase):
 		ewb.reload()
 		self.assertEqual(ewb.status, "Delivered")
 
-		dash = get_logistics_dashboard("Growgix Technologies")
+		dash = get_logistics_dashboard(ctx.company)
 		self.assertGreaterEqual(dash["counts"]["total"], 1)
 		self.assertGreaterEqual(dash["counts"]["Generated"], 1)

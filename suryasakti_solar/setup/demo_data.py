@@ -5,6 +5,7 @@ from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note, 
 from frappe import _
 from frappe.utils import add_days, flt, nowdate
 
+from suryasakti_solar.setup.defaults import get_company_context
 from suryasakti_solar.suryasakti_solar.doctype.solar_e_way_bill.solar_e_way_bill import (
 	generate_ewaybill_record,
 	make_solar_eway_bill_from_delivery_note,
@@ -34,11 +35,12 @@ def _get_or_create(doctype, filters, values):
 
 
 @frappe.whitelist()
-def seed_demo_data():
-	"""Idempotently seed demo solar records centered on Growgix Technologies and PROJ-0002."""
+def seed_demo_data(company=None):
+	"""Idempotently seed demo solar records for the resolved company."""
 	frappe.only_for(("System Manager", "ERP Administrator"))
-	company = "Growgix Technologies"
-	wh = "Main Warehouse - GG"
+	ctx = get_company_context(company=company)
+	company = ctx.company
+	wh = ctx.warehouse
 	employees = frappe.get_all("Employee", filters={"status": "Active"}, pluck="name", limit=3)
 	emp_1 = employees[0] if employees else None
 	emp_2 = employees[1] if len(employees) > 1 else emp_1
@@ -77,7 +79,7 @@ def seed_demo_data():
 		{"supplier_name": "DEMO - Helios PV Modules India"},
 		{
 			"supplier_name": "DEMO - Helios PV Modules India",
-			"supplier_group": "Electrical",
+			"supplier_group": ctx.supplier_group,
 			"supplier_category": "Panel Manufacturer",
 			"vendor_status": "Active",
 			"products_supplied": "Mono PERC Solar PV Modules (Demo Vendor)",
@@ -88,7 +90,7 @@ def seed_demo_data():
 		{"supplier_name": "DEMO - VoltGrid Power Electronics"},
 		{
 			"supplier_name": "DEMO - VoltGrid Power Electronics",
-			"supplier_group": "Electrical",
+			"supplier_group": ctx.supplier_group,
 			"supplier_category": "Inverter & Battery Supplier",
 			"vendor_status": "Active",
 			"products_supplied": "Solar Inverters & LiFePO4 Batteries (Demo Vendor)",
@@ -130,8 +132,8 @@ def seed_demo_data():
 		{"customer_name": "DEMO - Vikramaditya Textiles Pvt Ltd"},
 		{
 			"customer_name": "DEMO - Vikramaditya Textiles Pvt Ltd",
-			"customer_group": "Commercial",
-			"territory": "India",
+			"customer_group": ctx.customer_group,
+			"territory": ctx.territory,
 			"lead_name": lead_docs["DEMO - Vikramaditya Textiles Pvt Ltd"].name,
 			"mobile_no": "9000001101",
 			"email_id": "demo.vikram@example.com",
@@ -142,8 +144,8 @@ def seed_demo_data():
 		{"customer_name": "DEMO - Apex Cold Storage"},
 		{
 			"customer_name": "DEMO - Apex Cold Storage",
-			"customer_group": "Commercial",
-			"territory": "India",
+			"customer_group": ctx.customer_group,
+			"territory": ctx.territory,
 			"lead_name": lead_docs["DEMO - Apex Cold Storage"].name,
 			"mobile_no": "9000001102",
 			"email_id": "demo.apex@example.com",
@@ -407,7 +409,7 @@ def seed_demo_data():
 		si.solar_project = solar_p1.name
 		si.insert()
 		si.submit()
-		pe = get_payment_entry("Sales Invoice", si.name, bank_account="Cash - GG")
+		pe = get_payment_entry("Sales Invoice", si.name, bank_account=ctx.cash_account)
 		partial = round(flt(si.grand_total) * 0.6, 2)
 		pe.paid_amount = partial
 		pe.received_amount = partial
@@ -490,7 +492,7 @@ def seed_demo_data():
 		si2.solar_project = p_apex.name
 		si2.insert()
 		si2.submit()
-		pe2 = get_payment_entry("Sales Invoice", si2.name, bank_account="Cash - GG")
+		pe2 = get_payment_entry("Sales Invoice", si2.name, bank_account=ctx.cash_account)
 		pe2.reference_no = "DEMO-FULL-APEX"
 		pe2.reference_date = nowdate()
 		pe2.insert()

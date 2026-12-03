@@ -3,6 +3,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
 from suryasakti_solar.api.project_hub import get_project_hub_data
+from suryasakti_solar.setup.defaults import ensure_sample_customer, get_company_context
 from suryasakti_solar.setup.inventory import SOLAR_ITEM_GROUPS, SOLAR_WAREHOUSE_NAMES
 from suryasakti_solar.suryasakti_solar.doctype.solar_material_requirement.solar_material_requirement import (
 	make_material_issue,
@@ -16,15 +17,17 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 	"""Scenario B: Project -> Material Requirement -> Shortage -> MR / PO -> Receipt -> Issue."""
 
 	def test_solar_item_groups_and_warehouses_exist(self):
+		ctx = get_company_context(create_if_missing=True)
 		existing_groups = set(
 			frappe.get_all("Item Group", filters={"name": ["in", list(SOLAR_ITEM_GROUPS)]}, pluck="name")
 		)
 		self.assertEqual(existing_groups, set(SOLAR_ITEM_GROUPS))
 
 		for wh_name in SOLAR_WAREHOUSE_NAMES:
-			self.assertTrue(frappe.db.exists("Warehouse", f"{wh_name} - GG"))
+			self.assertTrue(frappe.db.exists("Warehouse", f"{wh_name} - {ctx.abbr}"))
 
 	def test_material_requirement_validations(self):
+		ctx = get_company_context(create_if_missing=True)
 		item = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -36,13 +39,13 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 				"is_stock_item": 1,
 			}
 		).insert()
-		cust = frappe.db.get_value("Customer", {}, "name")
+		cust = ensure_sample_customer(ctx=ctx)
 		proj = frappe.get_doc(
 			{
 				"doctype": "Solar Project",
 				"project_name": "_Test MRP Val Project",
 				"customer": cust,
-				"company": "Growgix Technologies",
+				"company": ctx.company,
 			}
 		).insert()
 
@@ -50,7 +53,7 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 			{
 				"doctype": "Solar Material Requirement",
 				"project": proj.name,
-				"warehouse": "Main Warehouse - GG",
+				"warehouse": ctx.warehouse,
 				"items": [
 					{"item_code": item.name, "required_qty": 5},
 					{"item_code": item.name, "required_qty": 2},
@@ -63,17 +66,22 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 			{
 				"doctype": "Solar Material Requirement",
 				"project": proj.name,
-				"warehouse": "Main Warehouse - GG",
+				"warehouse": ctx.warehouse,
 				"items": [{"item_code": item.name, "required_qty": 0}],
 			}
 		)
 		self.assertRaises(frappe.ValidationError, zero_qty.insert)
 
 	def test_full_mrp_to_po_receipt_and_issue_flow(self):
-		company = "Growgix Technologies"
-		wh = "Main Warehouse - GG"
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
+		wh = ctx.warehouse
 		supplier = frappe.db.get_value("Supplier", {}, "name") or frappe.get_doc(
-			{"doctype": "Supplier", "supplier_name": "_Test Solar Supplier"}
+			{
+				"doctype": "Supplier",
+				"supplier_name": "_Test Solar Supplier",
+				"supplier_group": ctx.supplier_group,
+			}
 		).insert().name
 
 		item = frappe.get_doc(
@@ -90,7 +98,7 @@ class IntegrationTestPhase3InventoryProcurement(IntegrationTestCase):
 			}
 		).insert()
 
-		cust = frappe.db.get_value("Customer", {}, "name")
+		cust = ensure_sample_customer(ctx=ctx)
 		project = frappe.get_doc(
 			{
 				"doctype": "Solar Project",

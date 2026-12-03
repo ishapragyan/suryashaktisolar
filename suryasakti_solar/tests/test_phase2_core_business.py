@@ -4,6 +4,7 @@ from frappe.utils import add_days, nowdate
 
 from suryasakti_solar.api.project_hub import get_project_hub_data
 from suryasakti_solar.custom.sales import create_or_link_solar_project
+from suryasakti_solar.setup.defaults import ensure_sample_customer, get_company_context
 from suryasakti_solar.suryasakti_solar.doctype.solar_site_survey.solar_site_survey import (
 	make_quotation_from_survey,
 )
@@ -13,15 +14,16 @@ class IntegrationTestPhase2CoreBusiness(IntegrationTestCase):
 	"""End-to-end Scenario A: Lead -> Site Survey -> Quotation -> Sales Order -> Project Hub."""
 
 	def _ensure_test_item_and_customer(self, suffix):
-		company = "Growgix Technologies"
-		warehouse = frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
+		warehouse = ctx.warehouse
 		if not frappe.db.exists("Item", f"_Test Solar Panel {suffix}"):
 			item = frappe.get_doc(
 				{
 					"doctype": "Item",
 					"item_code": f"_Test Solar Panel {suffix}",
 					"item_name": f"Solar Panel 540W {suffix}",
-					"item_group": "Products",
+					"item_group": "Solar Panels" if frappe.db.exists("Item Group", "Solar Panels") else "All Item Groups",
 					"stock_uom": "Nos",
 					"gst_hsn_code": "85414012",
 					"is_stock_item": 1,
@@ -48,8 +50,8 @@ class IntegrationTestPhase2CoreBusiness(IntegrationTestCase):
 			{
 				"doctype": "Customer",
 				"customer_name": f"Rohan Solar Client {suffix}",
-				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "All Customer Groups",
-				"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "All Territories",
+				"customer_group": ctx.customer_group,
+				"territory": ctx.territory,
 				"lead_name": lead.name,
 			}
 		).insert()
@@ -156,7 +158,23 @@ class IntegrationTestPhase2CoreBusiness(IntegrationTestCase):
 
 	def test_existing_migrated_solar_project_hub_loads(self):
 		sp_name = frappe.db.get_value("Solar Project", {"legacy_erpnext_project": "PROJ-0002"}, "name")
-		self.assertTrue(sp_name)
-		hub = get_project_hub_data(sp_name)
-		self.assertEqual(hub["project"]["name"], sp_name)
-		self.assertEqual(hub["project"]["project_name"], "Suryasakti solar")
+		if sp_name:
+			hub = get_project_hub_data(sp_name)
+			self.assertEqual(hub["project"]["name"], sp_name)
+			self.assertEqual(hub["project"]["project_name"], "Suryasakti solar")
+			return
+
+		ctx = get_company_context(create_if_missing=True)
+		cust = ensure_sample_customer(ctx=ctx)
+		sp = frappe.get_doc(
+			{
+				"doctype": "Solar Project",
+				"project_name": "_Test Standalone Hub Project",
+				"company": ctx.company,
+				"customer": cust,
+				"system_capacity_kw": 10.0,
+			}
+		).insert()
+		hub = get_project_hub_data(sp.name)
+		self.assertEqual(hub["project"]["name"], sp.name)
+		self.assertEqual(hub["project"]["project_name"], "_Test Standalone Hub Project")

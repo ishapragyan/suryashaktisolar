@@ -6,6 +6,7 @@ from frappe.utils import nowdate
 from suryasakti_solar.api.dashboard import get_executive_dashboard
 from suryasakti_solar.api.permissions import has_app_permission
 from suryasakti_solar.api.project_hub import get_project_hub_data
+from suryasakti_solar.setup.defaults import get_company_context
 from suryasakti_solar.setup.demo_data import seed_demo_data
 from suryasakti_solar.suryasakti_solar.doctype.solar_e_way_bill.solar_e_way_bill import (
 	generate_ewaybill_record,
@@ -42,8 +43,9 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 		return user.name
 
 	def _create_sample_ewb(self):
-		company = "Growgix Technologies"
-		wh = "Main Warehouse - GG"
+		ctx = get_company_context(create_if_missing=True)
+		company = ctx.company
+		wh = ctx.warehouse
 		item = frappe.get_doc(
 			{
 				"doctype": "Item",
@@ -61,8 +63,8 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 			{
 				"doctype": "Customer",
 				"customer_name": "_Test P7 Perm Buyer",
-				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name") or "Commercial",
-				"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name") or "India",
+				"customer_group": ctx.customer_group,
+				"territory": ctx.territory,
 			}
 		).insert()
 
@@ -122,7 +124,8 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 			self.assertRaises(frappe.PermissionError, generate_ewaybill_record, ewb_name, 1)
 
 			# Restricted sales/finance KPIs are withheld from users without DocType read rights
-			dash = get_executive_dashboard(company="Growgix Technologies")
+			ctx = get_company_context(create_if_missing=True)
+			dash = get_executive_dashboard(company=ctx.company)
 			self.assertIsNone(dash["kpis"]["revenue_total"])
 			self.assertIsNone(dash["kpis"]["outstanding_payments"])
 			self.assertIsNone(dash["kpis"]["confirmed_sales_count"])
@@ -187,14 +190,16 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 		counts_after_second = {dt: frappe.db.count(dt) for dt in all_doctypes}
 		self.assertEqual(counts_after_first, counts_after_second)
 
-		# Guardrails: existing Growgix data and PROJ-0002 name preserved, no fake Company GSTIN
-		self.assertEqual(frappe.db.get_value("Project", "PROJ-0002", "project_name"), "Suryasakti solar")
-		self.assertFalse(frappe.db.get_value("Company", "Growgix Technologies", "gstin"))
-		self.assertTrue(frappe.db.exists("Unit", "A-101"))
-		self.assertTrue(frappe.db.exists("Unit", "A-102"))
+		# Guardrails: preserve existing Growgix data when present, and ensure no fake Company GSTIN
+		ctx = get_company_context(create_if_missing=True)
+		if "growgix_builder_suite" in frappe.get_installed_apps() and frappe.db.exists("Project", "PROJ-0002"):
+			self.assertEqual(frappe.db.get_value("Project", "PROJ-0002", "project_name"), "Suryasakti solar")
+			self.assertTrue(frappe.db.exists("Unit", "A-101"))
+			self.assertTrue(frappe.db.exists("Unit", "A-102"))
+		self.assertFalse(frappe.db.get_value("Company", ctx.company, "gstin"))
 
 		# Live dashboards, Project Hub, Logistics, Documents, and all 6 Script Reports return seeded data
-		dash = get_executive_dashboard("Growgix Technologies")
+		dash = get_executive_dashboard(ctx.company)
 		self.assertGreaterEqual(dash["kpis"]["active_projects"], 1)
 		self.assertGreater(dash["kpis"]["revenue_total"] or 0, 0)
 
@@ -206,7 +211,7 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 		self.assertGreaterEqual(len(hub["solar_eway_bills"]), 1)
 		self.assertGreaterEqual(len(hub["installations"]), 1)
 
-		logistics = get_logistics_dashboard("Growgix Technologies")
+		logistics = get_logistics_dashboard(ctx.company)
 		self.assertGreaterEqual(len(logistics["eway_bills"]), 1)
 
 		docs = get_documents_and_photos(vikram_sp)
@@ -215,9 +220,9 @@ class IntegrationTestPhase7PermissionsAndDemo(IntegrationTestCase):
 
 		reports = [
 			("Solar Lead Pipeline", {}),
-			("Solar Project Profitability", {"company": "Growgix Technologies"}),
-			("Solar Material Usage and Shortages", {"company": "Growgix Technologies"}),
-			("Solar E-Way Bill Status", {"company": "Growgix Technologies"}),
+			("Solar Project Profitability", {"company": ctx.company}),
+			("Solar Material Usage and Shortages", {"company": ctx.company}),
+			("Solar E-Way Bill Status", {"company": ctx.company}),
 			("Solar Installation Progress", {}),
 			("Solar Service and Warranty History", {}),
 		]
